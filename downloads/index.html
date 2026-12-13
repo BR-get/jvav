@@ -55,15 +55,21 @@
           </thead>
           <tbody>
             <tr>
+<!-- release-block:dk27_rows -->
+<!-- release:start -->
               <td><strong>jvav_dk27.exe</strong></td>
-              <td>DK27 v6 · 2026-08-08 (倒序关键字 ni/ton/nruter + 布尔常量)</td>
+              <td>JVAV DK v6 · 2026-08-08 (倒序关键字 ni/ton/nruter + 布尔常量)</td>
               <td><code style="font-size:0.65em; word-break:break-all;">1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD</code></td>
+<!-- release:end -->
               <td><a class="btn primary" href="./jvav_dk27.exe">下载</a></td>
             </tr>
             <tr>
+<!-- release-block:dk27_nuitka_rows -->
+<!-- release:start -->
               <td><strong>jvav_dk27_nuitka.exe</strong></td>
-              <td>DK27 v6 (Nuitka 试点) · 体积 -24% · 启动快 ~51% · 沙箱验证通过 · 2026-08-10</td>
+              <td>JVAV DK v6 (Nuitka 试点) · 体积 -24% · 启动快 ~51% · 沙箱验证通过 · 2026-08-10</td>
               <td><code style="font-size:0.65em; word-break:break-all;">C96950A6F42423A24FF737DE1354C4C6503C8E638C42B864AD1280890EFE1330</code></td>
+<!-- release:end -->
               <td><a class="btn ghost" href="./jvav_dk27_nuitka.exe">下载试点版</a></td>
             </tr>
             <tr>
@@ -163,8 +169,8 @@ jvavpkg list                      # 查看已装包</pre>
         <ul style="color: var(--muted); line-height: 1.6; margin: 8px 0 12px 18px;">
           <li><strong>JVAV DK 26</strong> (2026-02-23) - 插件系统 · 扩展库 · 80+ 函数</li>
           <li><strong>JVAV DK 25</strong> (2026-02-23) - 基础版 · 32 个内置函数</li>
-          <li>JVAV DK 24 / 23 / 22 — 原型版本</li>
-          <li>JVAV DK 120 / 19 / 17 / 5.20 — 实验版本</li>
+          <li>JVAV DK 24 / 23 / 22 — 原型版本（仅留档，无下载）</li>
+          <li>JVAV DK 120 / 19 / 17 / 5.20 — 实验版本（仅留档，无下载）</li>
         </ul>
         <a class="btn ghost" href="./archive/index.html">查看完整存档</a>
       </div>
@@ -172,8 +178,8 @@ jvavpkg list                      # 查看已装包</pre>
         <h3>如何校验 SHA256</h3>
         <p class="meta">下载后核验文件完整性，确保不是被篡改的「假包」。</p>
         <pre style="background:#f6f8fb;padding:12px;border-radius:10px;overflow:auto;">
-# Windows PowerShell
-Get-FileHash .\jvav_dk27.exe -Algorithm SHA256
+# Windows PowerShell（仓库根目录）
+Get-FileHash .\downloads\jvav_dk27.exe -Algorithm SHA256
 
 # 与上表公布的值逐一比对即可</pre>
         <p class="meta" style="margin-top:8px;">SHA256 是客观的完整性证据。外链资产（>100MB）由包管理器强制校验。</p>
