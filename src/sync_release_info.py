@@ -82,6 +82,20 @@ def render(text, release):
 
 
 BLOCKS = {
+    'index.html': {
+        'banner': '  <div class="banner">{{product}} {{version}} · Turing 完备 · 160+ 倒序函数库 · 完全递归支持 · 完整块支持 · 生产就绪 · {{release_date}}</div>',
+        'latest': '        <p class="meta">发布日期：{{release_date}} · 状态：Stable · Turing 完备</p>',
+    },
+    'versions.html': {
+        'latest': '        <p class="meta">发布日期 {{release_date}} · 最新稳定版 {{version}} · Turing 完备</p>',
+    },
+    'changelog.html': {
+        'latest': '        <h3>{{product}} {{version}} — {{release_date}} (最新) 🎉</h3>',
+    },
+    'UPDATE_GUIDE.md': {
+        'latest': '> 当前版本：{{product}} {{version}} · 发布日期 {{release_date}} · 发布资产位于 GitHub Releases `{{release_tag}}`',
+        'hashes': '- `jvav.exe` → `{{sha_jvav}}`\n- `jvavpkg.exe` → `{{sha_jvavpkg}}`\n- `jvav-pyinstaller.exe` → `{{sha_jvav_legacy}}`',
+    },
     'README.md': {
         'release': (
             '## 发布校验\n'
@@ -128,9 +142,6 @@ BLOCKS = {
     },
     'PROJECT_INTRO.md': {
         'release': '- 发行：{{product}} {{version}}\n- SHA256：`{{sha_jvav}}`\n- 下载：{{release_url}}',
-    },
-    'UPDATE_GUIDE.md': {
-        'hashes': '- `jvav.exe` → `{{sha_jvav}}`\n- `jvavpkg.exe` → `{{sha_jvavpkg}}`\n- `jvav-pyinstaller.exe` → `{{sha_jvav_legacy}}`',
     },
 }
 

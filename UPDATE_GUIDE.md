@@ -4,7 +4,8 @@
 
 <!-- release-block:latest -->
 <!-- release:start -->
-> 当前版本：DK6 2026-08-08 · 发布资产位于 GitHub Releases `v6`
+> 当前版本：JVAV 27.7 · 发布日期 2026-12-14 · 发布资产位于 GitHub Releases `v27.7`
+<!-- release:end -->
 <!-- release:end -->
 
 ## 1. 修改解释器代码
