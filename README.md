@@ -28,7 +28,7 @@
 - 状态：✅ Production Ready · Turing 完备脑波编程语言
 - 解释器 SHA256：`6FCF0B316709DD4D33F26A116190F6609BE01464DF9B804A32F7C0DEDDD68C04`
 - 包管理器 SHA256：`D11FBBBDDE839F5CA20EA6D8DCCFE24B27CE095AE0E2BA34B3BDDD6D3072832D`
-- 测试：11/11 解释器、19/19 包管理器、38/38 总计
+- 测试：11/11 解释器、19/19 包管理器、42/42 总计
 - 下载：https://github.com/BR-get/jvav/releases/tag/v27.6
 <!-- release:end -->
 

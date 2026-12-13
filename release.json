@@ -10,7 +10,8 @@
     "package_manager": 19,
     "enevj": 4,
     "installer": 4,
-    "total": 38
+    "github_actions": 4,
+    "total": 42
   },
   "artifacts": {
     "jvav_nuitka": {

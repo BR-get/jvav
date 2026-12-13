@@ -6,15 +6,17 @@ JVAV is a Python-implemented "brainwave" programming language (`.jvav` files int
 - `src/jvav.py` — the only live interpreter (JVAV 27.6). `legacy/interpreters/src/JvavDK25.py` / `legacy/interpreters/src/JvavDK26.py` are legacy; don't touch.
 - `src/jvavpkg.py` — package manager (info/install/uninstall/list/update). Installs to `~/.jvav/packages/` (global) or `./.jvav/packages/` (project-local).
 - `*.html` at repo root + `downloads/index.html` + `downloads/archive/index.html` — static site. `help.html` is the main doc; `help-pkg.html`/`help-cli.html`/`help-protocol.html`/`help-security.html` are sub-docs linked via a shared `.doc-nav` tab bar (active page highlighted).
-- `examples/*.jvav` — sample programs. `tests/test_repl_function.py` (interpreter) + `tests/test_jvavpkg.py` (package manager) — plain-assert self-tests, no pytest.
-- `*.spec` at root — PyInstaller configs. `jvav.spec` builds the interpreter, `jvavpkg.spec` builds the package manager.
+- `examples/*.jvav` — sample programs. `tests/test_repl_function.py`, `tests/test_jvavpkg.py`, `tests/test_enevj.py`, `tests/test_install_script.py`, `tests/test_github_actions.py` — plain-assert self-tests, no pytest.
+- `.github/workflows/jvav-ci.yml` — manual GitHub Actions workflow: static checks, local build artifacts, draft release, and installer smoke from build artifacts.
 
 ## Language quirk
 `.jvav` reverses Python builtins: `print`→`tnirp`, `len`→`nel`, `range`→`egnar`, `str`→`rts`, `dict`→`tcid`, and **`sum`→`mus`** (this is the corrected form — older files used the wrong `nus`; keep `mus`). All code runs in the `SafeEvaluator` sandbox in `src/jvav.py`. Tests and examples must use the reversed names.
 
 ## Commands
 - Run interpreter tests: `python tests/test_repl_function.py` (11 tests)
-- Run package-manager tests: `python tests/test_jvavpkg.py` (18 tests; offline, uses a fake GitHub client)
+- Run package-manager tests: `python tests/test_jvavpkg.py` (19 tests; offline, uses a fake GitHub client)
+- Run enevj/installer/Actions tests: `python tests/test_enevj.py` · `python tests/test_install_script.py` · `python tests/test_github_actions.py`
+- Manual CI: GitHub Actions → `JVAV CI` → Run workflow. It never runs on push/PR.
 - Run a script: `python src/jvav.py -f file.jvav` · one line: `-c "tnirp('hi')"` · REPL: no args · self-check: `info` · release check: `python src/sync_release_info.py --check`
 - Package manager: `python src/jvavpkg.py <info|install|uninstall|list|update|pack>` — one package per GitHub repo; repo files direct (no Releases), git tag = version; >100MB assets via `jvavpkg.links` external links with mandatory SHA256. `pack` packages local `*.jvav` into a `.jvavpkg`. `install`/`update` accept `--auto-install`; short-name aliases come from `JVAVPKG_AUTO_REPOS=name=owner/repo`.
 - Build: `python -m PyInstaller jvav.spec --clean --noconfirm` then copy `dist\jvav.exe` → `downloads\`. Build `jvavpkg.exe` from `jvavpkg.spec` the same way. `build/` and `dist/` are gitignored.
@@ -23,7 +25,7 @@ JVAV is a Python-implemented "brainwave" programming language (`.jvav` files int
 ## Gotchas
 - CLI is only `-c`, `-f`, `info`; anything else drops into the REPL. `main()` is src/jvav.py:991. Docs referencing `[init|build|run|verify]` commands are fictional — don't resurrect them.
 - Release facts live in `release.json`; run `python src/sync_release_info.py --write` to update marked blocks and `--check` to verify. Rebuilding `jvav.exe` or `jvavpkg.exe` changes its SHA256; update `release.json` and sync the docs.
-- Test counts are currently 11 interpreter + 18 package-manager (29 total). Update these numbers in `release.json` when adding tests.
+- Test counts are currently 11 interpreter + 19 package-manager + 4 enevj + 4 installer + 4 GitHub Actions (42 total). Update these numbers in `release.json` when adding tests.
 - Package-manager `jvavpkg.json` dependency keys are `owner/repo`; short names only resolve after first install writes them to local `registry.json`.
 - `jvav.spec` bundles `assets/logo.ico` and lists `hiddenimports`; update both if imports are added. `jvavpkg.spec` builds the standalone package manager.
 - The interpreter auto-discovers jvavpkg-installed `library`/`plugin` packages (from `~/.jvav/packages` and `./.jvav/packages`) as loadable plugins — `plugin load <name>` injects their `src/*.jvav` functions into `env` and recursively loads local package dependencies. Missing dependencies and cycles fail the load. Program-type packages are not loaded as plugins.

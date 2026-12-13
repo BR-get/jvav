@@ -12,7 +12,8 @@ def test_installer_parameters_and_features():
         "DefaultInstall", "InstallDir", "InstallDirectory", "Channel",
         "PathScope", "NoPath", "Force", "SelfTest", "RepairPath",
         "Uninstall", "Rollback", "NoCache", "NoSamples", "NoShortcuts",
-        "enevj.exe", "SHA256", "versions/", "install.json", "Test-FileLocked",
+        "LocalAssetDir", "SkipSha256Check", "enevj.exe", "SHA256", "versions/",
+        "install.json", "Test-FileLocked",
     ]:
         assert token in text, token
     assert "api.github.com" not in text

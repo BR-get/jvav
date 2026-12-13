@@ -29,6 +29,8 @@ param(
     [switch]$NoPrompt,
     [switch]$Preview,
     [switch]$PurgeLogs,
+    [string]$LocalAssetDir = '',
+    [switch]$SkipSha256Check,
     [string]$Runtime = 'jvav27-27.6',
     [string]$Version = '27.6'
 )
@@ -183,7 +185,12 @@ function Download-Asset($asset, [string]$cacheRoot) {
     }
     $temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N') + '-' + $asset.Asset)
     try {
-        if ($cachePath -and (Test-Path $cachePath)) {
+        if ($LocalAssetDir) {
+            $local = Join-Path $LocalAssetDir $asset.Asset
+            if (-not (Test-Path $local -PathType Leaf)) { Write-Fail "Local asset not found: $local" }
+            Copy-Item -Force $local $temp
+            Write-Info "Local asset: $local"
+        } elseif ($cachePath -and (Test-Path $cachePath)) {
             Copy-Item $cachePath $temp
             Write-Info "Cache hit: $($asset.Asset)"
         } else {
@@ -192,7 +199,12 @@ function Download-Asset($asset, [string]$cacheRoot) {
         $bytes = [IO.File]::ReadAllBytes($temp)
         if ($bytes.Length -lt 2 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { Write-Fail "Invalid PE header: $($asset.Asset)" }
         $sha = Get-Sha256 $temp
-        if ($asset.Sha256 -and $sha -ne $asset.Sha256) { Write-Fail "SHA256 mismatch for $($asset.Asset): $sha" }
+        if ($asset.Sha256 -and $sha -ne $asset.Sha256 -and -not $SkipSha256Check) {
+            Write-Fail "SHA256 mismatch for $($asset.Asset): $sha"
+        }
+        if ($asset.Sha256 -and $sha -ne $asset.Sha256) {
+            Write-Warn2 "SHA256 differs from release.json for $($asset.Asset): $sha (skip check requested)"
+        }
         if ($cacheRoot) {
             New-Item -ItemType Directory -Force -Path $cacheRoot | Out-Null
             Copy-Item -Force $temp (Join-Path $cacheRoot $asset.Asset)
