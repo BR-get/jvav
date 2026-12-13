@@ -15,7 +15,7 @@ import urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 import jvavpkg
-from jvavpkg import PackageManager, JVAVPkgError, _version_tuple, _satisfies
+from jvavpkg import PackageCache, PackageManager, JVAVPkgError, _version_tuple, _satisfies
 
 
 # ---------------------------------------------------------------------------
@@ -42,6 +42,7 @@ def make_manifest(name, type="plugin", deps=None, source_path=None):
         "description": name,
         "version": "1.0.0",
         "dependencies": deps or {},
+        "main": "main.jvav",
         "assets": {"win64": {"source": source_path or f"dist/{name}-src.jvavpkg"}},
     }
     return json.dumps(m, ensure_ascii=False).encode("utf-8")
@@ -71,6 +72,7 @@ class FakeRepo:
 class FakeGitHub:
     def __init__(self, repos):
         self.repos = repos  # {name: FakeRepo}
+        self.calls = {"tags": 0, "raw": 0, "url": 0}
 
     def _repo(self, owner, name):
         for r in self.repos.values():
@@ -79,9 +81,11 @@ class FakeGitHub:
         raise JVAVPkgError(f"repo {owner}/{name} not found")
 
     def get_tags(self, owner, repo):
+        self.calls["tags"] += 1
         return sorted(self._repo(owner, repo).tags.keys(), key=_version_tuple)
 
     def get_raw(self, owner, repo, ref, path):
+        self.calls["raw"] += 1
         repo_obj = self._repo(owner, repo)
         tag = repo_obj.tags.get(ref)
         if not tag or path not in tag:
@@ -89,6 +93,7 @@ class FakeGitHub:
         return tag[path]
 
     def get_url(self, url):
+        self.calls["url"] += 1
         raise JVAVPkgError(f"unexpected external URL in test: {url}")
 
 
@@ -100,6 +105,8 @@ class TestPM(PackageManager):
     def __init__(self, github, scope="global"):
         self.scope = scope
         self.github = github
+        self.cache = PackageCache(github)
+        self._registry_aliases = {}
         tmp = tempfile.mkdtemp()
         self._tmp = tmp
         from pathlib import Path
@@ -313,6 +320,115 @@ def test_pack_main_detection():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_install_fetches_tags_and_manifest_once():
+    r = make_two_sum_repo()
+    gh = FakeGitHub({"two_sum": r})
+    pm = TestPM(gh)
+    pm.cmd_install("BR-get/two_sum", "v1.0.0")
+    assert gh.calls["tags"] == 1, gh.calls
+    assert gh.calls["raw"] == 3, gh.calls  # manifest + links 404 + source asset
+    pm.cleanup()
+
+
+def test_resolved_graph_installs_topologically():
+    lib = FakeRepo("jvav-utils")
+    lib.add_standard("v1.0.0", "jvav-utils", {"u.jvav": "u"})
+    app = FakeRepo("app")
+    app.add_standard("v1.0.0", "app", {"m.jvav": "m"},
+                     deps={"BR-get/jvav-utils": ">=1.0.0"})
+    pm = TestPM(FakeGitHub({"jvav-utils": lib, "app": app}))
+    graph = pm.resolve_dependencies("BR-get", "app", "v1.0.0", "latest")
+    assert [n.name for n in graph.install_order()] == ["jvav-utils", "app"]
+    pm.cleanup()
+
+
+def test_shared_dependency_manifest_fetched_once():
+    lib = FakeRepo("jvav-utils")
+    lib.add_standard("v1.0.0", "jvav-utils", {"u.jvav": "u"})
+    a = FakeRepo("app-a")
+    a.add_standard("v1.0.0", "app-a", {"a.jvav": "a"},
+                   deps={"BR-get/jvav-utils": ">=1.0.0"})
+    b = FakeRepo("app-b")
+    b.add_standard("v1.0.0", "app-b", {"b.jvav": "b"},
+                   deps={"BR-get/jvav-utils": ">=1.0.0"})
+    gh = FakeGitHub({"jvav-utils": lib, "app-a": a, "app-b": b})
+    for repo in (a, b):
+        pass
+    root = a.tags["v1.0.0"]["jvavpkg.json"]
+    manifest = json.loads(root.decode("utf-8"))
+    manifest.setdefault("dependencies", {})["BR-get/app-b"] = "*"
+    a.tags["v1.0.0"]["jvavpkg.json"] = json.dumps(manifest).encode("utf-8")
+    pm = TestPM(gh)
+    graph = pm.resolve_dependencies("BR-get", "app-a", "v1.0.0", "latest")
+    assert "jvav-utils" in graph.nodes and "app-b" in graph.nodes
+    assert [n.name for n in graph.install_order()].count("jvav-utils") == 1
+    assert graph.nodes["jvav-utils"].ref == "v1.0.0"
+    pm.cleanup()
+
+
+def test_uninstall_removes_registry_alias():
+    gh = FakeGitHub({"two_sum": make_two_sum_repo()})
+    pm = TestPM(gh)
+    pm.cmd_install("BR-get/two_sum")
+    pm.cmd_uninstall("two_sum")
+    assert "two_sum" not in pm.load_registry()
+    assert "two_sum" not in pm.load_lock()
+    pm.cleanup()
+
+
+def test_auto_install_disabled_by_default():
+    lib = FakeRepo("jvav-utils")
+    lib.add_standard("v1.0.0", "jvav-utils", {"u.jvav": "u"})
+    app = FakeRepo("app")
+    app.add_standard("v1.0.0", "app", {"m.jvav": "m"}, deps={"jvav-utils": ">=1.0.0"})
+    pm = TestPM(FakeGitHub({"jvav-utils": lib, "app": app}))
+    try:
+        pm.cmd_install("BR-get/app")
+        raise AssertionError("expected unknown dependency error")
+    except JVAVPkgError as e:
+        assert "unknown" in str(e).lower()
+    pm.cleanup()
+
+
+def test_auto_install_with_explicit_alias():
+    lib = FakeRepo("jvav-utils")
+    lib.add_standard("v1.0.0", "jvav-utils", {"u.jvav": "u"})
+    app = FakeRepo("app")
+    app.add_standard("v1.0.0", "app", {"m.jvav": "m"}, deps={"jvav-utils": ">=1.0.0"})
+    pm = TestPM(FakeGitHub({"jvav-utils": lib, "app": app}))
+    old = os.environ.get("JVAVPKG_AUTO_REPOS")
+    os.environ["JVAVPKG_AUTO_REPOS"] = "jvav-utils=BR-get/jvav-utils"
+    try:
+        pm.cmd_install("BR-get/app", auto_install=True)
+        assert pm.load_lock()["jvav-utils"]["version"] == "v1.0.0"
+        assert pm.load_lock()["jvav-utils"]["installed_by"] == "auto"
+    finally:
+        if old is None:
+            os.environ.pop("JVAVPKG_AUTO_REPOS", None)
+        else:
+            os.environ["JVAVPKG_AUTO_REPOS"] = old
+        pm.cleanup()
+
+
+def test_failed_install_leaves_no_state():
+    bad = FakeRepo("bad")
+    bad.add("v1.0.0", {
+        "jvavpkg.json": make_manifest("bad", source_path="dist/bad-src.jvavpkg"),
+        "dist/bad-src.jvavpkg": b"not-json",
+    })
+    gh = FakeGitHub({"bad": bad})
+    pm = TestPM(gh)
+    try:
+        pm.cmd_install("BR-get/bad")
+        raise AssertionError("expected invalid source package error")
+    except JVAVPkgError:
+        assert pm.load_lock() == {}, pm.load_lock()
+        assert pm.load_registry() == {}, pm.load_registry()
+        assert not list(pm.packages_dir.iterdir())
+    finally:
+        pm.cleanup()
+
+
 if __name__ == "__main__":
     tests = [
         test_version_tuple_and_satisfies,
@@ -326,6 +442,13 @@ if __name__ == "__main__":
         test_update_respects_constraint,
         test_pack_creates_valid_package,
         test_pack_main_detection,
+        test_install_fetches_tags_and_manifest_once,
+        test_resolved_graph_installs_topologically,
+        test_shared_dependency_manifest_fetched_once,
+        test_uninstall_removes_registry_alias,
+        test_auto_install_disabled_by_default,
+        test_auto_install_with_explicit_alias,
+        test_failed_install_leaves_no_state,
     ]
     passed = 0
     for t in tests:
