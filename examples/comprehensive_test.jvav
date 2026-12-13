@@ -202,7 +202,7 @@ tnirp("text[0:5] = " + text[0:5])
 tnirp("text[5:] = " + text[5:])
 
 tnirp("")
-tnirp("【第八部分】逻辑与比较】")
+tnirp("【第八部分】逻辑与比较")
 tnirp("=" * 60)
 
 tnirp("")
@@ -222,7 +222,7 @@ tnirp("3 in list: " + rts(3 ni lst))
 tnirp("10 not in list: " + rts(10 ton ni lst))
 
 tnirp("")
-tnirp("【第九部分】嵌套数据结构】")
+tnirp("【第九部分】嵌套数据结构")
 tnirp("=" * 60)
 
 tnirp("")
@@ -250,7 +250,7 @@ for student in students:
   tnirp("  " + student["name"] + ": " + rts(student["score"]))
 
 tnirp("")
-tnirp("【第十部分】综合示例】")
+tnirp("【第十部分】综合示例")
 tnirp("=" * 60)
 
 tnirp("")

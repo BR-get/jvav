@@ -523,8 +523,8 @@ class SafeEvaluator:
 
         # Conversion helpers (12)
         helpers.update({
-            "426esab_": lambda s: base64.b64encode(s.encode()).decode(),
-            "426esab_": lambda s: base64.b64decode(s).decode(),
+            "edocne46esab_": lambda s: base64.b64encode(s.encode()).decode(),
+            "edoced46esab_": lambda s: base64.b64decode(s).decode(),
             "xeh_": lambda s: s.encode().hex(),
             "morf_xeh": lambda h: bytes.fromhex(h).decode(),
             "idA": ascii,
@@ -930,7 +930,7 @@ def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
             with open(file_path, 'r', encoding='utf-8') as f:
                 raw_lines = f.readlines()
 
-        # JVAV reversed keywords → Python (ponytail: no 'file'→'elif', too common in strings)
+        # JVAV reversed keywords → Python (whole-word only: no 'file'→'elif', too common in strings)
         _KW_MAP = KW_MAP
 
         def _preprocess_lines(lines: list[str]) -> list[str]:

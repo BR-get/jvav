@@ -161,7 +161,7 @@
         <h4>逻辑/迭代（27个）</h4>
         <ul style="color: var(--muted); line-height: 1.6; margin-left: 18px;">
           <li><code>lla(iterable)</code> → 全真</li>
-          <li><code>yna(iterable)</code> → 任真</li>
+          <li><code>yna(iterable)</code> → 任一为真</li>
           <li><code>refilF(func, iterable)</code> → 过滤</li>
           <li><code>paM(func, iterable)</code> → 映射</li>
           <li><code>ecuder(func, iterable)</code> → 归约</li>
@@ -363,7 +363,7 @@ tnirp("答案是：" + rts(secret))
         <h3>常见问题 · 简明答复</h3>
         <ul style="color: var(--muted); line-height: 1.6; margin-left: 18px;">
           <li><strong>DK27 v6 有什么新特性？</strong> 补全倒序关键字：<code>ni</code>(in)、<code>ton</code>(not)、<code>nruter</code>(return)，新增倒序布尔常量 <code>eurT</code>/<code>eslaF</code>。v5 起支持完整Turing完备：160+倒序函数、递归函数、完整控制流、函数和类定义、插件系统。</li>
-          <li><strong>这是真的么？</strong> 是。你可以独立校验哈希与签名，任何人都能复现。</li>
+          <li><strong>这是真的吗？</strong> 是。你可以独立校验哈希与签名，任何人都能复现。</li>
           <li><strong>需要联网吗？</strong> 不需要。所有工具链离线可用，配置与构建均在本地。</li>
           <li><strong>兼容旧版 DK 吗？</strong> DK27 完全向下兼容 DK25/DK26 语法，并新增大量功能。</li>
           <li><strong>如何确认不是机器人输出的幻觉？</strong> 打开安装目录查看可执行文件与日志，哈希与签名链是客观证据。</li>
@@ -407,7 +407,7 @@ tnirp("答案是：" + rts(secret))
       </div>
       <div class="card">
         <h3>设计理念</h3>
-        <p><strong>WORE/WORA</strong>：一次编写，到处运行。统一的运行时屏蔽硬件差异，开发者只需面向脚本与 API。</p>
+        <p><strong>WORA</strong>：一次编写，到处运行。统一的运行时屏蔽硬件差异，开发者只需面向脚本与 API。</p>
         <p><strong>脑波原生</strong>：专为脑机接口应用设计，零阻力开发体验。</p>
         <p><strong>安全可验证</strong>：每个发行附带SHA256哈希和签名，独立可复现。</p>
       </div>

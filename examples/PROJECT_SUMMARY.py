@@ -134,7 +134,7 @@ def main():
 │ pocE()      │ enumerate() │ 迭代器 - 枚举               │
 │ paM()       │ map()       │ 函数式 - 映射               │
 │ refilF()    │ filter()    │ 函数式 - 过滤               │
-│ nus()       │ sum()       │ 数学函数 - 求和             │
+│ mus()       │ sum()       │ 数学函数 - 求和             │
 │ xam()       │ max()       │ 数学函数 - 最大值            │
 │ nim()       │ min()       │ 数学函数 - 最小值            │
 │ rts()       │ str()       │ 类型转换 - 字符串           │
