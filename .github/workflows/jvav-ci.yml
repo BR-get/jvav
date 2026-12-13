@@ -41,6 +41,8 @@ jobs:
           python tests/test_jvavpkg.py
           python tests/test_enevj.py
           python tests/test_install_script.py
+          python tests/test_jvav_stdlib.py
+          python tools/check_stdlib_manifest.py
           python src/sync_release_info.py --check
 
       - name: Run examples

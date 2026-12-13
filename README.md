@@ -4,6 +4,11 @@
 
 > **JVAV 27 现已定位为「Turing 完备脑波编程语言」**：所有 `.jvav` 脚本由运行时解释执行，提供 160+ 倒序函数库、完整控制流、递归函数支持。JVAV 27.6 完全支持 REPL 函数作用域与递归算法。
 
+<!-- release-block:install_wizard -->
+<!-- release:start -->
+Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。标准库主入口：`plugin load <domain>`。发布标签：`v27.7`。
+<!-- release:end -->
+
 ## 快速开始
 1) Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`
 2) 查看 `versions.html`、`changelog.html`、`about.html`、`help.html` 获取版本、更新、理念与上手信息。
@@ -24,12 +29,12 @@
 <!-- release-block:release -->
 <!-- release:start -->
 ## 发布校验
-- 当前发行：JVAV 27 27.6
+- 当前发行：JVAV 27 27.7
 - 状态：✅ Production Ready · Turing 完备脑波编程语言
 - 解释器 SHA256：`6FCF0B316709DD4D33F26A116190F6609BE01464DF9B804A32F7C0DEDDD68C04`
 - 包管理器 SHA256：`D11FBBBDDE839F5CA20EA6D8DCCFE24B27CE095AE0E2BA34B3BDDD6D3072832D`
-- 测试：11/11 解释器、19/19 包管理器、42/42 总计
-- 下载：https://github.com/BR-get/jvav/releases/tag/v27.6
+- 测试：11/11 解释器、19/19 包管理器、48/48 总计
+- 下载：https://github.com/BR-get/jvav/releases/tag/v27.7
 <!-- release:end -->
 
 ## 包管理器
@@ -40,7 +45,7 @@
 - 支持依赖解析、版本约束、循环与冲突检测；安装到全局 `~/.jvav/packages/` 或项目 `.jvav/packages/`
 <!-- release-block:package_manager -->
 <!-- release:start -->
-- 发布资产：https://github.com/BR-get/jvav/releases/download/v27.6/（GitHub Releases），仓库不保存 exe
+- 发布资产：https://github.com/BR-get/jvav/releases/download/v27.7/（GitHub Releases），仓库不保存 exe
 <!-- release:end -->
 
 

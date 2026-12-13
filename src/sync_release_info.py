@@ -76,6 +76,7 @@ def render(text, release):
         'sha_jvav_legacy': a['jvav_pyinstaller']['sha256'],
         'release_url': f"https://github.com/BR-get/jvav/releases/tag/{release['release_tag']}",
         'download_base': f"https://github.com/BR-get/jvav/releases/download/{release['release_tag']}/",
+        'release_tag': release['release_tag'],
     }
     return re.sub(r'\{\{(\w+)\}\}', lambda m: values.get(m.group(1), m.group(0)), text)
 
@@ -90,6 +91,10 @@ BLOCKS = {
             '- 包管理器 SHA256：`{{sha_jvavpkg}}`\n'
             '- 测试：{{tests_interpreter}}/{{tests_interpreter}} 解释器、{{tests_package_manager}}/{{tests_package_manager}} 包管理器、{{tests_total}}/{{tests_total}} 总计\n'
             '- 下载：{{release_url}}'
+        ),
+        'install_wizard': (
+            'Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。'
+            '标准库主入口：`plugin load <domain>`。发布标签：`{{release_tag}}`。'
         ),
         'package_manager': '- 发布资产：{{download_base}}（GitHub Releases），仓库不保存 exe',
     },

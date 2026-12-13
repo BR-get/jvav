@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JVAV 标准库 - JVAV 27.7</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./index.html">JVAV 27.7</a>
+      <nav class="doc-nav">
+        <a href="./help.html">文档</a>
+        <a href="./help-cli.html">CLI</a>
+        <a href="./help-pkg.html">包管理</a>
+        <a href="./help-stdlib.html" class="active">标准库</a>
+        <a href="./help-security.html">安全</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section class="section">
+      <h1>JVAV 官方标准库</h1>
+      <p class="meta">JVAV 27.7 引入 19 个官方包，命名空间为 <code>@jvav/&lt;domain&gt;</code>。推荐使用 <code>plugin load</code> 加载；<code>import</code> 保持等价兼容。</p>
+      <pre>plugin load path
+plugin load fs
+plugin load git
+plugin load @jvav/sqlite</pre>
+    </section>
+    <section class="section cards">
+      <div class="card"><h3>P0</h3><p>path、fs、text、jsonapi、cli、process。</p></div>
+      <div class="card"><h3>P1</h3><p>sqlite、hash、uuid、datetime、atomic、regex、git。</p></div>
+      <div class="card"><h3>P2</h3><p>errors、logging、testing、platform、programmatic、security。</p></div>
+    </section>
+    <section class="section">
+      <h2>命名兼容</h2>
+      <p>每个包自报反写名与标准别名，例如 <code>nioj</code> / <code>join</code>、<code>hctap_kcehc</code> / <code>check_path</code>。核心反写名（tnirp、nel、mus 等）不允许被别名覆盖。</p>
+      <h2>可选沙箱</h2>
+      <pre>plugin load security
+enable_sandbox("strict", allowed_roots=["."], allowed_commands=["git"], network=false)</pre>
+      <p>默认自由模式保持旧脚本行为；启用沙箱后，路径、命令、网络与 Git 子命令按白名单检查。</p>
+    </section>
+  </main>
+</body>
+</html>

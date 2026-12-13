@@ -58,6 +58,11 @@ import inspect
 from typing import Any, Dict, List, Optional, Callable, Union
 from pathlib import Path
 from datetime import datetime, date, timedelta
+
+try:
+    from src.jvav_stdlib.registry import REGISTRY as _STDLIB_REGISTRY, resolve_name as _resolve_stdlib_name
+except ImportError:
+    from jvav_stdlib.registry import REGISTRY as _STDLIB_REGISTRY, resolve_name as _resolve_stdlib_name
 from collections import Counter, deque, defaultdict, OrderedDict, namedtuple
 
 # JVAV reversed keywords → Python (whole-word only; no 'file'→'elif', too common in strings)
@@ -99,6 +104,7 @@ class SafeEvaluator:
         self.loaded_plugins: Dict[str, Dict[str, Any]] = {}
         self._package_plugins: Dict[str, Dict[str, Any]] = {}  # name -> package meta (jvavpkg)
         self._package_dependency_names: set = set()
+        self._stdlib_loaded: Dict[str, str] = {}
         self._input_provider: Callable[[str], str] = input
         self._install_reversed_helpers()
         self._install_extended_stdlib()
@@ -309,6 +315,9 @@ class SafeEvaluator:
         """Load a plugin and its locally installed package dependencies."""
         if plugin_name in self.loaded_plugins:
             return True
+        resolved = _resolve_stdlib_name(plugin_name)
+        if resolved:
+            return self._load_stdlib_domain(resolved)
         if plugin_name in self.plugins:
             try:
                 plugin_functions = self.plugins[plugin_name]()
@@ -319,6 +328,27 @@ class SafeEvaluator:
                 print(f"[error] Failed to load plugin {plugin_name}: {e}")
                 return False
         return self._load_package_plugin_with_deps(plugin_name, set())
+
+    def _load_stdlib_domain(self, full_name: str) -> bool:
+        """Load an official @jvav/<domain> package as the preferred plugin API."""
+        spec = _STDLIB_REGISTRY.get(full_name)
+        if not spec:
+            return False
+        injected = {}
+        functions = dict(spec.reversed)
+        functions.update(spec.aliases)
+        for name, func in functions.items():
+            if name in {"tnirp", "nel", "egnar", "rts", "tcid", "mus"} and name not in spec.reversed:
+                continue
+            self.env[name] = func
+            injected[name] = func
+        self.loaded_plugins[full_name] = {"__stdlib__": True, "names": list(injected)}
+        self._stdlib_loaded[full_name] = spec.name
+        return True
+
+    def list_stdlib_packages(self) -> List[str]:
+        """List official standard library package names."""
+        return sorted(_STDLIB_REGISTRY)
 
     def _load_package_plugin_with_deps(self, plugin_name: str,
                                        visiting: set) -> bool:
@@ -359,6 +389,13 @@ class SafeEvaluator:
         if plugin_name not in self.loaded_plugins:
             return False
         entry = self.loaded_plugins[plugin_name]
+        if isinstance(entry, dict) and entry.get("__stdlib__"):
+            for func_name in entry.get("names", []):
+                if func_name in self.env:
+                    del self.env[func_name]
+            del self.loaded_plugins[plugin_name]
+            self._stdlib_loaded.pop(plugin_name, None)
+            return True
         if isinstance(entry, dict) and entry.get("__pkg__"):
             for func_name in entry.get("names", []):
                 if func_name in self.env:
@@ -374,7 +411,7 @@ class SafeEvaluator:
 
     def list_plugins(self) -> List[str]:
         """List all available plugins (built-in + installed packages)."""
-        return sorted(set(self.plugins.keys()) | set(self._package_plugins.keys()))
+        return sorted(set(self.plugins.keys()) | set(self._package_plugins.keys()) | set(_STDLIB_REGISTRY) | set(_resolve_stdlib_name(k) for k in _STDLIB_REGISTRY if _resolve_stdlib_name(k)))
 
     def list_loaded_plugins(self) -> List[str]:
         """List currently loaded plugins."""
@@ -781,10 +818,20 @@ class SafeEvaluator:
         return None
 
     def _import_module(self, module_name: str) -> Any:
-        """Import a module."""
+        """Import a module. plugin load is preferred; this stays equivalent."""
         if module_name in self.modules:
             self.env[module_name] = self.modules[module_name]
             return self.modules[module_name]
+
+        resolved = _resolve_stdlib_name(module_name)
+        if resolved and module_name not in ("math", "random"):
+            spec = _STDLIB_REGISTRY[resolved]
+            module = dict(spec.reversed)
+            module.update(spec.aliases)
+            self.modules[module_name] = module
+            self._load_stdlib_domain(resolved)
+            self.env[module_name] = module
+            return module
 
         if module_name == "math":
             self.modules[module_name] = {'ip': math.pi, 'e': math.e, 'qes': math.sqrt}
