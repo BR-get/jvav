@@ -1,0 +1,91 @@
+"""@jvav/httpserver — tiny local HTTP server with callable handlers."""
+import json
+import threading
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from .spec import PackageSpec
+
+_SERVERS = {}
+
+
+class _Handler(BaseHTTPRequestHandler):
+    server_version = "JVAVHttp/1.0"
+
+    def log_message(self, fmt, *args):
+        return
+
+    def _dispatch(self, method):
+        server = self.server
+        handler = server.handler
+        parsed = urllib.parse.urlparse(self.path)
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        body = self.rfile.read(length).decode("utf-8") if length else ""
+        query = dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
+        result = handler(method, parsed.path, query, body, dict(self.headers))
+        if not isinstance(result, dict):
+            result = {"status": 200, "body": str(result), "content_type": "text/plain; charset=utf-8"}
+        status = int(result.get("status", 200))
+        payload = result.get("body", "")
+        content_type = result.get("content_type", "application/json; charset=utf-8")
+        if not isinstance(payload, (bytes, str)):
+            payload = json.dumps(payload, ensure_ascii=False)
+        if isinstance(payload, str):
+            payload = payload.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS")
+        self.end_headers()
+        if method != "HEAD":
+            self.wfile.write(payload)
+
+    def do_GET(self):
+        self._dispatch("GET")
+
+    def do_POST(self):
+        self._dispatch("POST")
+
+    def do_PUT(self):
+        self._dispatch("PUT")
+
+    def do_DELETE(self):
+        self._dispatch("DELETE")
+
+    def do_OPTIONS(self):
+        self._dispatch("OPTIONS")
+
+
+def serve(host, port, handler, ready_timeout=5):
+    """Start a local server. port=0 picks a free port. Returns server token dict."""
+    if port is None:
+        port = 0
+    httpd = ThreadingHTTPServer((host, int(port)), _Handler)
+    httpd.handler = handler
+    token = {"id": str(id(httpd)), "host": host, "port": httpd.server_address[1],
+             "url": f"http://{host}:{httpd.server_address[1]}/"}
+    _SERVERS[token["id"]] = httpd
+    thread = threading.Thread(target=httpd.serve_forever, daemon=False)
+    thread.start()
+    token["thread"] = thread
+    return token
+
+def stop(token):
+    httpd = _SERVERS.pop(str(token.get("id", "")), None)
+    if not httpd:
+        return {"ok": False, "error": "server not found"}
+    httpd.shutdown()
+    httpd.server_close()
+    return {"ok": True}
+
+def json_response(body, status=200, content_type="application/json; charset=utf-8"):
+    return {"status": status, "body": body, "content_type": content_type}
+
+_REVERSED = {
+    "evres_ptth": serve,
+    "pot_evres": stop,
+    "esnopser_nosj": json_response,
+}
+_ALIASES = {"serve": serve, "stop": stop, "json_response": json_response}
+SPEC = PackageSpec("@jvav/httpserver", 1, _REVERSED, _ALIASES, ["network"], "help-stdlib.html#httpserver")

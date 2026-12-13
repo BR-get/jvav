@@ -7,14 +7,14 @@ from .spec import PackageSpec
 from . import (
     atomic, cli, datetimeapi, errors, fs, gitapi, hashapi, jsonapi,
     loggingapi, path, platformapi, process, programmatic, regexapi,
-    security, sqliteapi, testing, text, uuidapi,
+    security, sqliteapi, testing, text, uuidapi, httpserver,
 )
 
 MODULES = [
     path, fs, text, jsonapi, cli, process,
     sqliteapi, hashapi, uuidapi, datetimeapi, atomic,
     regexapi, gitapi, errors, loggingapi, testing,
-    platformapi, programmatic, security,
+    platformapi, programmatic, security, httpserver,
 ]
 
 SPECS = [module.SPEC for module in MODULES]

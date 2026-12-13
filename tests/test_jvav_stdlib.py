@@ -18,7 +18,7 @@ def _eval():
 
 
 def test_registry_and_plugin_entry():
-    assert len(REGISTRY) == 19
+    assert len(REGISTRY) == 20
     e = _eval()
     assert e.load_plugin("path") is True
     assert e.env["nioj"]("a", "b") in (os.path.join("a", "b"), "a/b")
