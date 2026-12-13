@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-jvav.py — JVAV 27.6 Turing-complete brainwave programming language with 160+ reversed Python builtins.
+jvav.py — JVAV 27.7 Turing-complete brainwave programming language with 160+ reversed Python builtins.
 
 Language features
 - Full Turing completeness: Recursion, loops, conditionals, function definitions
@@ -1109,3 +1109,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

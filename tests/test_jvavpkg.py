@@ -27,7 +27,7 @@ def make_source_pkg(name, files, type="plugin", deps=None, version="1.0.0"):
     pkg = {
         "name": name,
         "version": version,
-        "jvav_version": "27.6",
+        "jvav_version": "27.7",
         "main": list(files)[0] if files else "main.jvav",
         "files": files,
         "build_info": {"timestamp": "2026-08-10T00:00:00Z", "builder": "jvavpkg", "platform": "windows-x64"},
@@ -300,7 +300,7 @@ def test_pack_creates_valid_package():
         pkg = json.load(open(pkg_path, encoding="utf-8"))
         assert pkg["name"] == "demo"
         assert pkg["version"] == "1.2.3"
-        assert pkg["jvav_version"] == "27.6"
+        assert pkg["jvav_version"] == "27.7"
         assert pkg["main"] == "main.jvav"
         assert set(pkg["files"].keys()) == {"main.jvav", "util.jvav"}
         assert pkg["files"]["main.jvav"] == "tnirp('hi')\n"
@@ -487,3 +487,4 @@ if __name__ == "__main__":
             print(f"  FAIL  {t.__name__}: {exc}")
     print(f"\n{passed}/{len(tests)} passed")
     sys.exit(0 if passed == len(tests) else 1)
+

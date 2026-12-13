@@ -9,7 +9,7 @@
 
 ## 1. 修改解释器代码
 
-唯一在运行的源码是 `src/jvav.py`（JVAV 27.6）。`src/JvavDK25.py`、`src/JvavDK26.py` 是遗留版本，**不要改动**。
+唯一在运行的源码是 `src/jvav.py`（JVAV 27.7）。`src/JvavDK25.py`、`src/JvavDK26.py` 是遗留版本，**不要改动**。
 
 关键代码位置：
 - 倒序内置函数表：`SafeEvaluator._install_reversed_helpers()`（新增函数在这里加）
@@ -79,6 +79,7 @@ Copy-Item dist\jvav.exe downloads\jvav.exe -Force
 6. 运行 `python src/sync_release_info.py --write` 同步标记的文档块
 7. 运行 `python src/sync_release_info.py --check`、`python src/verify_production_status.py` 与 `python src/report.py` 核对输出
 8. 提交变更（只提交源码、spec、文档与 `downloads/*.exe`，不提交 `build/`、`dist/`）
+
 
 
 

@@ -2,7 +2,7 @@
 
 一个纯三剑客（HTML/CSS/JS）构成的现代站点，用于发布 JVAV 真实项目的下载、版本与文档信息。页面以居中横幅、充足留白和清爽排版呈现，重点强调可验证的发布链路。
 
-> **JVAV 27 现已定位为「Turing 完备脑波编程语言」**：所有 `.jvav` 脚本由运行时解释执行，提供 160+ 倒序函数库、完整控制流、递归函数支持。JVAV 27.6 完全支持 REPL 函数作用域与递归算法。
+> **JVAV 27 现已定位为「Turing 完备脑波编程语言」**：所有 `.jvav` 脚本由运行时解释执行，提供 160+ 倒序函数库、完整控制流、递归函数支持。JVAV 27.7 完全支持 REPL 函数作用域与递归算法。
 
 <!-- release-block:install_wizard -->
 <!-- release:start -->
@@ -29,7 +29,7 @@ Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。标准�
 <!-- release-block:release -->
 <!-- release:start -->
 ## 发布校验
-- 当前发行：JVAV 27 27.7
+- 当前发行：JVAV 27.7
 - 状态：✅ Production Ready · Turing 完备脑波编程语言
 - 解释器 SHA256：`448EF6FFAAFCE13B54F0B8E338A5FBCB5664B88BDBD2B1CDE5EC63ED30AB8EA8`
 - 包管理器 SHA256：`DD199E313E4E97878D66FBF826B49FA347ACE9CECDD2932A48B91128F0F4CCC2`
@@ -47,6 +47,7 @@ Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。标准�
 <!-- release:start -->
 - 发布资产：https://github.com/BR-get/jvav/releases/download/v27.7/（GitHub Releases），仓库不保存 exe
 <!-- release:end -->
+
 
 
 

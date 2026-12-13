@@ -29,12 +29,13 @@ python src/jvavpkg.py list
 
 <!-- release-block:release -->
 <!-- release:start -->
-- 发行：JVAV 27 27.7
+- 发行：JVAV 27.7
 - SHA256：`448EF6FFAAFCE13B54F0B8E338A5FBCB5664B88BDBD2B1CDE5EC63ED30AB8EA8`
 - 下载：https://github.com/BR-get/jvav/releases/tag/v27.7
 <!-- release:end -->
 
 发布事实的唯一来源是 `release.json`。修改版本、日期、测试数或产物哈希后，运行 `python src/sync_release_info.py --write`，再用 `--check` 校验喵。
+
 
 
 

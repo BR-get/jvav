@@ -118,6 +118,9 @@ BLOCKS = {
             '              <td><a class="btn ghost" href="{{download_base}}jvav-pyinstaller.exe">下载兼容存档</a></td>'
         ),
     },
+    'about.html': {
+        'latest': '        <p class="meta" style="margin-top:8px;">当前版本：{{product}} {{version}} · Turing 完备 · 160+ 倒序函数 · {{tests_total}} 项自动化测试全部通过。</p>',
+    },
     'help.html': {
         'banner': '  <div class="banner">{{product}} {{version}} · Turing完备 · 160+倒序函数 · 完整递归支持 · 快速上手指南</div>',
         'faq_hash': '          <li><strong>SHA256校验值？</strong> <code>{{sha_jvav}}</code></li>',

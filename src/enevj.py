@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 SCHEMA_VERSION = 1
-DEFAULT_RUNTIME = "jvav27-27.6@nuitka-stable"
+DEFAULT_RUNTIME = "jvav27-27.7@nuitka-stable"
 HOME_DIR = Path.home() / ".enevj"
 ENVS_DIR = HOME_DIR / "envs"
 RUNTIMES_DIR = HOME_DIR / "runtimes"
@@ -77,7 +77,7 @@ def runtime_dir(runtime: str) -> Path:
     if "@" not in runtime:
         raise SystemExit(f"[enevj] runtime must use runtime@channel form: {runtime}")
     name, channel = runtime.split("@", 1)
-    version = name.split("-")[-1] or "27.6"
+    version = name.split("-")[-1] or "27.7"
     return RUNTIMES_DIR / name / channel / version
 
 
@@ -365,3 +365,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

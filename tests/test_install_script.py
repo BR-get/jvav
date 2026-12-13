@@ -23,8 +23,8 @@ def test_installer_parameters_and_features():
 
 def test_release_defaults_and_assets():
     data = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
-    assert data["version"] in ("27.6", "27.7")
-    assert data["release_tag"] in ("v27.6", "v27.7")
+    assert data["version"] == "27.7"
+    assert data["release_tag"] == "v27.7"
     assert data["default_channel"] == "nuitka-stable"
     artifacts = data["artifacts"]
     assert artifacts["jvav_nuitka"]["asset"] == "jvav.exe"
@@ -61,3 +61,4 @@ if __name__ == "__main__":
             print(f"  FAIL  {t.__name__}: {exc}")
     print(f"\n{passed}/{len(tests)} passed")
     raise SystemExit(0 if passed == len(tests) else 1)
+

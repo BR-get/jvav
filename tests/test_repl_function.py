@@ -1,4 +1,4 @@
-"""Minimal self-test for JVAV 27.6 — REPL function scope.
+"""Minimal self-test for JVAV 27.7 — REPL function scope.
 
 Run: python tests/test_repl_function.py
 """
@@ -202,3 +202,4 @@ if __name__ == '__main__':
             print(f"  FAIL  {t.__name__}: {exc}")
     print(f"\n{passed}/{len(tests)} passed")
     sys.exit(0 if passed == len(tests) else 1)
+

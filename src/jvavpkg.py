@@ -660,7 +660,7 @@ class PackageManager:
         package = {
             "name": pkg_name,
             "version": pkg_version.lstrip("v"),
-            "jvav_version": "27.6",
+            "jvav_version": "27.7",
             "main": main_file,
             "files": files,
             "build_info": {
@@ -741,3 +741,4 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

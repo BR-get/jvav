@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JVAV 27.6 发布报告生成器（数据来自 release.json）"""
+"""JVAV 27.7 发布报告生成器（数据来自 release.json）"""
 
 import io
 import json
@@ -46,3 +46,4 @@ print(f"  解释器测试: {release['tests']['interpreter']}/{release['tests']['
 print(f"  包管理器测试: {release['tests']['package_manager']}/{release['tests']['package_manager']}")
 print(f"  总测试: {release['tests']['total']}/{release['tests']['total']}")
 print("\n" + "=" * 70)
+

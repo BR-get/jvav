@@ -50,7 +50,7 @@ PROJECT_STATUS = {
             }
         },
         "source": {
-            "src/jvav.py": "✅ Live interpreter (JVAV 27.6)",
+            "src/jvav.py": "✅ Live interpreter (JVAV 27.7)",
         },
         "documentation": {
             "README.md": "✅ Quick start",
@@ -101,3 +101,4 @@ def print_status():
 
 if __name__ == "__main__":
     print_status()
+
