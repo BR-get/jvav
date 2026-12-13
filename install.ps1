@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-JVAV 27.6 Windows installer / environment manager bootstrapper.
+JVAV 27.7 Windows installer / environment manager bootstrapper.
 .DESCRIPTION
 Supports interactive wizard, silent defaults, channel selection, PATH conflict
 detection, SHA256 verification, caching, version rollback, self-test, uninstall,
@@ -31,26 +31,26 @@ param(
     [switch]$PurgeLogs,
     [string]$LocalAssetDir = '',
     [switch]$SkipSha256Check,
-    [string]$Runtime = 'jvav27-27.6',
-    [string]$Version = '27.6'
+    [string]$Runtime = 'jvav27-27.7',
+    [string]$Version = '27.7'
 )
 
 $ErrorActionPreference = 'Stop'
-$ReleaseTag = 'v27.6'
-$BaseUrl = 'https://github.com/BR-get/jvav/releases/download/v27.6/'
+$ReleaseTag = 'v27.7'
+$BaseUrl = 'https://github.com/BR-get/jvav/releases/download/v27.7/'
 $RuntimeName = 'jvav27'
 $Product = "JVAV $Version"
 
 $Assets = @{
     'nuitka-stable' = @(
-        @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='6FCF0B316709DD4D33F26A116190F6609BE01464DF9B804A32F7C0DEDDD68C04'; Size=6.9; Kind='runtime' },
-        @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='D11FBBBDDE839F5CA20EA6D8DCCFE24B27CE095AE0E2BA34B3BDDD6D3072832D'; Size=6.9; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='0138DB329E7ADF9B07F8CB16B2FDA93E822C0381CF52ACB5E0C469B2E4DCFC27'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='448EF6FFAAFCE13B54F0B8E338A5FBCB5664B88BDBD2B1CDE5EC63ED30AB8EA8'; Size=7.6; Kind='runtime' },
+        @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='DD199E313E4E97878D66FBF826B49FA347ACE9CECDD2932A48B91128F0F4CCC2'; Size=6.9; Kind='package-manager' },
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='F9EECD11D5ADB3EDF3942BA3653D8A9B0EEFC77792255E64520E571F7954F9C9'; Size=4.2; Kind='environment-manager' }
     )
     'pyinstaller-legacy' = @(
-        @{ Asset='jvav-pyinstaller.exe'; Alias='jvav.exe'; Sha256='5EF0DF97812AEF85B11D8705145BA020CB1EFD8EF8C80940BC51470CE169BBC9'; Size=9.2; Kind='runtime' },
-        @{ Asset='jvavpkg-pyinstaller.exe'; Alias='jvavpkg.exe'; Sha256='A1AE81DBD144D88D4726344103D4DD81084639B200258271346C8D88FAF096CD'; Size=9.1; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='0138DB329E7ADF9B07F8CB16B2FDA93E822C0381CF52ACB5E0C469B2E4DCFC27'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='jvav-pyinstaller.exe'; Alias='jvav.exe'; Sha256='E295EABCF150184ED1F2C4008E389FA9DD65A5F86F8662E3D44236E6AB83F8DA'; Size=10.0; Kind='runtime' },
+        @{ Asset='jvavpkg-pyinstaller.exe'; Alias='jvavpkg.exe'; Sha256='FF054B2F21E278B4C75A89DE9ECEEB5D8947E8F6A4526B5FB4B4CB1D4DB5870F'; Size=9.1; Kind='package-manager' },
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='F9EECD11D5ADB3EDF3942BA3653D8A9B0EEFC77792255E64520E571F7954F9C9'; Size=4.2; Kind='environment-manager' }
     )
 }
 
@@ -391,3 +391,4 @@ Copy-Examples $base
 New-Shortcuts $base
 if ($SelfTest) { Invoke-SelfTest $base }
 Write-Host "`nDone. Reopen PowerShell if jvav/jvavpkg/enevj are not found." -ForegroundColor Green
+

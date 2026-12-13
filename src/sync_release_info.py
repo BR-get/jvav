@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RELEASE_PATH = ROOT / 'release.json'
 START = '<!-- release:start -->'
 END = '<!-- release:end -->'
-STAGING = Path('D:/jvav-release-assets')
+STAGING = Path('D:/jvav-release-staging-277')
 
 
 def load_release():

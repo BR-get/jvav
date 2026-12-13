@@ -30,7 +30,7 @@ python src/jvavpkg.py list
 <!-- release-block:release -->
 <!-- release:start -->
 - 发行：JVAV 27 27.7
-- SHA256：`6FCF0B316709DD4D33F26A116190F6609BE01464DF9B804A32F7C0DEDDD68C04`
+- SHA256：`448EF6FFAAFCE13B54F0B8E338A5FBCB5664B88BDBD2B1CDE5EC63ED30AB8EA8`
 - 下载：https://github.com/BR-get/jvav/releases/tag/v27.7
 <!-- release:end -->
 
