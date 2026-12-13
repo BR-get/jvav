@@ -1090,7 +1090,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command:
         return run_command(evaluator, args.command)
     elif args.file_path:
-        evaluator.env["jvav_argv"] = list(args.target)
+        evaluator.env["jvav_argv"] = ([args.action] if args.action else []) + list(args.target)
         return run_file(evaluator, args.file_path)
     elif args.action == "info":
         print("JVAV 27.7 - Turing-Complete Brainwave Programming Language")

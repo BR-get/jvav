@@ -36,9 +36,17 @@ def transaction(conn, statements):
     finally:
         db.close()
 
+def close(conn):
+    path = conn.get("path") if isinstance(conn, dict) else None
+    if not path:
+        return {"ok": True}
+    import gc
+    gc.collect()
+    return {"ok": True, "path": path}
+
 _REVERSED = {
     "tcecnoc": connect, "yreuq": query, "etucexE": execute,
-    "noitcartsnart": transaction,
+    "noitcartsnart": transaction, "esolc": close,
 }
-_ALIASES = {"connect": connect, "query": query, "execute": execute, "transaction": transaction}
+_ALIASES = {"connect": connect, "query": query, "execute": execute, "transaction": transaction, "close": close}
 SPEC = PackageSpec("@jvav/sqlite", 1, _REVERSED, _ALIASES, ["sqlite"], "help-stdlib.html#sqlite")
