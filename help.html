@@ -67,7 +67,7 @@
       </div>
       <div class="card" id="run-runtime">
         <h3>2. 准备运行时</h3>
-        <p>当前版本是绿色可执行文件：下载 <code>jvav_dk27.exe</code> 后即可运行，无需安装器或写入 PATH。PowerShell 示例默认在仓库根目录执行。</p>
+        <p>当前版本提供独立可执行文件：下载 <code>jvav_dk27.exe</code> 后即可运行，无需安装器或写入 PATH。PowerShell 示例默认在仓库根目录执行。</p>
       </div>
       <div class="card" id="first-project">
         <h3>3. 创建第一个项目</h3>
@@ -260,7 +260,7 @@ mapping = tcid({rts(x): x*2 for x in egnar(5)})</pre>
 
       <div class="card" id="plugins">
         <h3>插件系统</h3>
-        <p>DK27 内置7个功能插件，按需加载扩展能力；配合 <code>jvavpkg</code> 安装的库/插件包也会被自动发现并可用 <code>plugin load</code> 加载：</p>
+        <p>DK27 内置 7 个功能插件，按需加载扩展能力；<code>jvavpkg</code> 安装的 library/plugin 包会被自动发现，并可用 <code>plugin load</code> 加载。加载时会先递归加载清单中声明的本地依赖，整个过程不联网：</p>
         <ul style="color: var(--muted); line-height: 1.6; margin-left: 18px;">
           <li><strong>file_ops</strong> - 文件读写、目录操作 (daeRelif, etirWelif, stsilD)</li>
           <li><strong>network</strong> - HTTP请求、JSON处理 (teGptth, tsoPptth, sdaolnosj)</li>

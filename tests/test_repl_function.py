@@ -111,6 +111,73 @@ def test_package_plugin_missing():
     assert e.load_plugin('no_such_plugin') is False
 
 
+def _make_pkg_with_deps(cwd, name, src_code, deps=None):
+    pkg_dir = os.path.join(cwd, '.jvav', 'packages', name)
+    src_dir = os.path.join(pkg_dir, 'src')
+    os.makedirs(src_dir, exist_ok=True)
+    manifest = {
+        "name": name,
+        "type": "plugin",
+        "dependencies": deps or {},
+        "assets": {"win64": {"source": f"dist/{name}-1.0.0-src.jvavpkg"}},
+    }
+    with open(os.path.join(pkg_dir, 'manifest.json'), 'w', encoding='utf-8') as f:
+        json.dump(manifest, f, ensure_ascii=False)
+    with open(os.path.join(src_dir, 'main.jvav'), 'w', encoding='utf-8') as f:
+        f.write(src_code)
+
+
+def test_package_local_dependency_cascade():
+    tmp = tempfile.mkdtemp()
+    try:
+        _make_pkg_with_deps(tmp, 'lib', "def dbod(x):\n    return x * 2\n")
+        _make_pkg_with_deps(tmp, 'app', "def gnidda(a, b):\n    return dbod(a) + b\n",
+                           deps={"lib": ">=1.0.0"})
+        old = os.getcwd()
+        try:
+            os.chdir(tmp)
+            e = SafeEvaluator()
+            assert e.load_plugin('app') is True
+            assert 'lib' in e.list_loaded_plugins()
+            assert e.env.get('gnidda')(2, 3) == 7
+        finally:
+            os.chdir(old)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_package_local_dependency_cycle():
+    tmp = tempfile.mkdtemp()
+    try:
+        _make_pkg_with_deps(tmp, 'cyc-a', "def a(): return 1\n", deps={"cyc-b": "*"})
+        _make_pkg_with_deps(tmp, 'cyc-b', "def b(): return 2\n", deps={"cyc-a": "*"})
+        old = os.getcwd()
+        try:
+            os.chdir(tmp)
+            e = SafeEvaluator()
+            assert e.load_plugin('cyc-a') is False
+        finally:
+            os.chdir(old)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_package_local_dependency_missing():
+    tmp = tempfile.mkdtemp()
+    try:
+        _make_pkg_with_deps(tmp, 'app', "def a(): return 1\n", deps={"missing-lib": "*"})
+        old = os.getcwd()
+        try:
+            os.chdir(tmp)
+            e = SafeEvaluator()
+            assert e.load_plugin('app') is False
+            assert 'app' not in e.list_loaded_plugins()
+        finally:
+            os.chdir(old)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == '__main__':
     tests = [
         test_basic_reversed_fn,
@@ -121,6 +188,9 @@ if __name__ == '__main__':
         test_package_plugin_discovery,
         test_package_plugin_load_unload,
         test_package_plugin_missing,
+        test_package_local_dependency_cascade,
+        test_package_local_dependency_cycle,
+        test_package_local_dependency_missing,
     ]
     passed = 0
     for t in tests:

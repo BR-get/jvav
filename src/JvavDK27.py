@@ -98,6 +98,7 @@ class SafeEvaluator:
         self.user_classes: Dict[str, type] = {}
         self.loaded_plugins: Dict[str, Dict[str, Any]] = {}
         self._package_plugins: Dict[str, Dict[str, Any]] = {}  # name -> package meta (jvavpkg)
+        self._package_dependency_names: set = set()
         self._input_provider: Callable[[str], str] = input
         self._install_reversed_helpers()
         self._install_extended_stdlib()
@@ -167,6 +168,7 @@ class SafeEvaluator:
                             loaded_names.append(key)
                         self.env[key] = value
             self.loaded_plugins[plugin_name] = {"__pkg__": True, "names": loaded_names}
+            self._package_dependency_names.add(plugin_name)
             return True
         except Exception as exc:
             print(f"[error] Failed to load package plugin {plugin_name}: {exc}")
@@ -304,7 +306,9 @@ class SafeEvaluator:
         return collections_plugin
 
     def load_plugin(self, plugin_name: str) -> bool:
-        """Load a plugin by name (built-in or jvavpkg-installed package)."""
+        """Load a plugin and its locally installed package dependencies."""
+        if plugin_name in self.loaded_plugins:
+            return True
         if plugin_name in self.plugins:
             try:
                 plugin_functions = self.plugins[plugin_name]()
@@ -314,8 +318,41 @@ class SafeEvaluator:
             except Exception as e:
                 print(f"[error] Failed to load plugin {plugin_name}: {e}")
                 return False
-        # Fall back to packages installed by jvavpkg
-        return self._load_package_plugin(plugin_name)
+        return self._load_package_plugin_with_deps(plugin_name, set())
+
+    def _load_package_plugin_with_deps(self, plugin_name: str,
+                                       visiting: set) -> bool:
+        """Load a jvavpkg package after its local library/plugin dependencies."""
+        if plugin_name in self.loaded_plugins:
+            return True
+        meta = self._package_plugins.get(plugin_name)
+        if not meta:
+            return False
+        if plugin_name in visiting:
+            chain = " -> ".join(sorted(visiting | {plugin_name}))
+            print(f"[error] Circular package dependency: {chain}")
+            return False
+        visiting.add(plugin_name)
+
+        dependencies = meta.get("manifest", {}).get("dependencies", {}) or {}
+        if isinstance(dependencies, dict):
+            dep_names = []
+            for dep in dependencies:
+                dep_name = dep.split("/", 1)[-1]
+                if dep_name in self._package_plugins and dep_name not in self.loaded_plugins:
+                    dep_names.append(dep_name)
+                elif dep_name not in self._package_plugins and dep_name not in self.plugins:
+                    print(f"[error] Missing local dependency '{dep_name}' for {plugin_name}")
+                    visiting.discard(plugin_name)
+                    return False
+            for dep_name in dep_names:
+                if not self._load_package_plugin_with_deps(dep_name, visiting):
+                    visiting.discard(plugin_name)
+                    return False
+
+        loaded = self._load_package_plugin(plugin_name)
+        visiting.discard(plugin_name)
+        return loaded
 
     def unload_plugin(self, plugin_name: str) -> bool:
         """Unload a plugin by name (built-in or package)."""

@@ -29,7 +29,7 @@
 - 状态：✅ Production Ready · Turing 完备脑波编程语言
 - SHA256: `1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD`
 - 功能：160+ 倒序函数、完整递归、所有控制流、REPL 交互
-- 测试：8/8 解释器测试、11/11 包管理测试通过
+- 测试：11/11 解释器测试、18/18 包管理测试通过
 
 <!-- release:end -->
 
@@ -41,6 +41,6 @@
 - 支持依赖解析、版本约束、循环与冲突检测；安装到全局 `~/.jvav/packages/` 或项目 `.jvav/packages/`
 <!-- release-block:package_manager -->
 <!-- release:start -->
-- 测试：11/11 包管理测试通过（`python tests/test_jvavpkg.py`）
+- 测试：18/18 包管理测试通过（`python tests/test_jvavpkg.py`）
 
 <!-- release:end -->

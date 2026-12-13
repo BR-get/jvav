@@ -43,7 +43,7 @@
       <div class="card">
         <h3>0. 快速入门（30 秒）</h3>
           <ol style="color: var(--muted); line-height: 1.8; margin-left: 18px;">
-          <li>下载 <code>jvavpkg.exe</code>（下载页）或使用 <code>python src\jvavpkg.py</code>。</li>
+          <li>下载 <code>jvavpkg.exe</code>（下载页）或使用 <code>python src/jvavpkg.py</code>。</li>
           <li>安装一个包：<code>jvavpkg install BR-get/two_sum</code></li>
           <li>查看已装包：<code>jvavpkg list</code></li>
           <li>查看包信息：<code>jvavpkg info BR-get/two_sum</code></li>
@@ -74,7 +74,7 @@ jvavpkg install two_sum
 
 # 卸载（默认全局，加 --local 卸载项目本地的包）
 jvavpkg uninstall two_sum</pre>
-          <p class="meta">卸载后 lock 同步更新；registry 别名保留，重新安装可直接用短名。</p>
+          <p class="meta">卸载后 lock 与 registry 短名映射同步移除。安装时会复用单次命令内的 tags/manifest 请求，并按依赖拓扑顺序安装。</p>
         </div>
 
         <div class="card">
@@ -109,6 +109,7 @@ jvavpkg info BR-get/two_sum</pre>
             <li><strong>版本约束</strong>：支持 <code>&gt;=</code>、<code>&lt;=</code>、<code>&gt;</code>、<code>&lt;</code>、<code>==</code> 及逗号组合</li>
             <li><strong>循环检测</strong>：A→B→A 会报错 <code>Circular dependency detected</code></li>
             <li><strong>冲突检测</strong>：与已装版本不兼容时报 <code>Version conflict</code></li>
+            <li><strong>短名自动安装</strong>：默认关闭。显式传入 <code>--auto-install</code> 后，短名需要由 <code>JVAVPKG_AUTO_REPOS=name=owner/repo</code> 提供来源映射</li>
           </ul>
         </div>
       </div>
