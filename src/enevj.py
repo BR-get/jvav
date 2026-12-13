@@ -293,7 +293,7 @@ Write-Host "enevj PowerShell hooks loaded."
 
 def build_parser():
     parser = argparse.ArgumentParser(prog="enevj", description="JVAV environment and runtime manager")
-    parser.add_argument("--version", action="version", version="enevj 27.6")
+    parser.add_argument("--version", action="version", version="enevj 27.7")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("create")

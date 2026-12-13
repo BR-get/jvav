@@ -45,12 +45,12 @@ $Assets = @{
     'nuitka-stable' = @(
         @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='448EF6FFAAFCE13B54F0B8E338A5FBCB5664B88BDBD2B1CDE5EC63ED30AB8EA8'; Size=7.6; Kind='runtime' },
         @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='DD199E313E4E97878D66FBF826B49FA347ACE9CECDD2932A48B91128F0F4CCC2'; Size=6.9; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='F9EECD11D5ADB3EDF3942BA3653D8A9B0EEFC77792255E64520E571F7954F9C9'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='D81AE0DF553D2C00344AB2B81F9E39BF0583C52F469E4B1355A634F1C54BA198'; Size=4.2; Kind='environment-manager' }
     )
     'pyinstaller-legacy' = @(
         @{ Asset='jvav-pyinstaller.exe'; Alias='jvav.exe'; Sha256='E295EABCF150184ED1F2C4008E389FA9DD65A5F86F8662E3D44236E6AB83F8DA'; Size=10.0; Kind='runtime' },
         @{ Asset='jvavpkg-pyinstaller.exe'; Alias='jvavpkg.exe'; Sha256='FF054B2F21E278B4C75A89DE9ECEEB5D8947E8F6A4526B5FB4B4CB1D4DB5870F'; Size=9.1; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='F9EECD11D5ADB3EDF3942BA3653D8A9B0EEFC77792255E64520E571F7954F9C9'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='D81AE0DF553D2C00344AB2B81F9E39BF0583C52F469E4B1355A634F1C54BA198'; Size=4.2; Kind='environment-manager' }
     )
 }
 
@@ -391,4 +391,5 @@ Copy-Examples $base
 New-Shortcuts $base
 if ($SelfTest) { Invoke-SelfTest $base }
 Write-Host "`nDone. Reopen PowerShell if jvav/jvavpkg/enevj are not found." -ForegroundColor Green
+
 
