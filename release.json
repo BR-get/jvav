@@ -1,0 +1,76 @@
+{
+  "product": "JVAV DK 27",
+  "version": "v6",
+  "release_date": "2026-08-08",
+  "status": "Production Ready · Turing 完备脑波编程语言",
+  "tests": {
+    "interpreter": 8,
+    "package_manager": 11,
+    "total": 19
+  },
+  "artifacts": {
+    "jvav_dk27": {
+      "path": "downloads/jvav_dk27.exe",
+      "label": "JVAV DK 27 v6",
+      "build": "PyInstaller",
+      "date": "2026-08-08",
+      "sha256": "1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD",
+      "size_mb": 8.7,
+      "status": "latest"
+    },
+    "jvav_dk27_nuitka": {
+      "path": "downloads/jvav_dk27_nuitka.exe",
+      "label": "JVAV DK 27 v6 (Nuitka 试点)",
+      "build": "Nuitka",
+      "date": "2026-08-10",
+      "sha256": "C96950A6F42423A24FF737DE1354C4C6503C8E638C42B864AD1280890EFE1330",
+      "size_mb": 6.6,
+      "status": "pilot"
+    },
+    "jvavpkg": {
+      "path": "downloads/jvavpkg.exe",
+      "label": "jvavpkg 包管理器",
+      "build": "PyInstaller",
+      "date": "2026-08-10",
+      "sha256": "BD86627C7969E5039EC0E2BB676ACE0D75E01FE5263A3AD770EB0AB7189E637F",
+      "size_mb": 8.6,
+      "status": "latest"
+    },
+    "jvavpkg_nuitka": {
+      "path": "downloads/jvavpkg_nuitka.exe",
+      "label": "jvavpkg 包管理器 (Nuitka 试点)",
+      "build": "Nuitka",
+      "date": "2026-08-10",
+      "sha256": "1F05904F6741E9A542537DED9DB8ECB2265FC20FF7EC7F84E51EDF0D0CFAAB6B",
+      "size_mb": 6.6,
+      "status": "pilot"
+    },
+    "jvav_dk26": {
+      "path": "downloads/jvav_dk26.exe",
+      "label": "JVAV DK 26",
+      "build": "PyInstaller",
+      "date": "2026-02-23",
+      "sha256": "031821EEE4DABF1BF9BFA7F4273577096E9AED9352CBEB5B422825E8B8495380",
+      "size_mb": 8.7,
+      "status": "stable"
+    },
+    "jvav_dk25_archive": {
+      "path": "downloads/archive/jvav.exe",
+      "label": "JVAV DK 25 (归档)",
+      "build": "PyInstaller",
+      "date": "2026-02-23",
+      "sha256": "5147F5710F0D5E3935880F039ACA1E78482964277FBE8D4E9D0915211C33F995",
+      "size_mb": 8.0,
+      "status": "archive"
+    },
+    "jvav_dk26_archive": {
+      "path": "downloads/archive/jvav_dk26.exe",
+      "label": "JVAV DK 26 (归档副本)",
+      "build": "PyInstaller",
+      "date": "2026-02-23",
+      "sha256": "519A1288921DAD8E644B4FC13D3D29ADB9DD1F653C8A143D752E88926BF97EDC",
+      "size_mb": 8.7,
+      "status": "archive"
+    }
+  }
+}

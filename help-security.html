@@ -44,8 +44,8 @@
         <p>JVAV 解释器在本地运行，无需联网。所有脑波信号处理在设备端完成，确保隐私与安全。</p>
       </div>
       <div class="card">
-        <h3>签名验证</h3>
-        <p>构建产物的完整性通过 SHA256 哈希校验。运行 <code>Get-FileHash dist/app.exe -Algorithm SHA256</code> 生成哈希值，与发布页面公布的值比对即可验证。哈希值可在内网保存以便审计。</p>
+        <h3>SHA256 校验</h3>
+        <p>构建产物的完整性通过 SHA256 哈希校验。运行 <code>Get-FileHash .\downloads\jvav_dk27.exe -Algorithm SHA256</code> 生成哈希值，与发布页面公布的值比对即可验证。哈希值可在内网保存以便审计。</p>
       </div>
       <div class="card">
         <h3>供应链防护</h3>
@@ -56,11 +56,11 @@
     <section class="section cards">
       <div class="card">
         <h3>运行时隔离</h3>
-        <p>生产环境启用沙箱模式，限制文件系统与网络访问；开启 <code>JVAV_RUNTIME_GUARD=1</code> 以启用额外审计。</p>
+        <p>DK27 解释器使用固定的 AST 沙箱校验，并在 exec 模式禁止属性访问。当前没有 <code>JVAV_RUNTIME_GUARD</code> 环境变量。</p>
       </div>
       <div class="card">
         <h3>日志与审计</h3>
-        <p>安装与运行日志默认写入 <code>%ProgramData%/JVAV/logs</code>。建议将日志归档到内网日志系统，便于追溯和合规。</p>
+        <p>DK27 当前不写入 <code>%ProgramData%/JVAV/logs</code>。审计依据以源码、测试结果和发布页面的 SHA256 校验值为准。</p>
       </div>
       <div class="card">
         <h3>函数安全</h3>

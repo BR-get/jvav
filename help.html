@@ -21,7 +21,10 @@
     </div>
   </header>
 
+<!-- release-block:banner -->
+<!-- release:start -->
   <div class="banner">JVAV DK 27 v6 · Turing完备 · 160+倒序函数 · 完整递归支持 · 快速上手指南</div>
+<!-- release:end -->
 
   <nav class="breadcrumb" aria-label="面包屑">
     <a href="./index.html">首页</a><span class="sep">/</span>
@@ -63,12 +66,12 @@
         <p>前往下载页获取 <strong>JVAV DK 27 v6</strong> 解释器与 <strong>jvavpkg</strong> 包管理器，直接运行即可体验完整的Turing完备脑波原生开发。DK27提供160+倒序函数、完整递归支持、所有控制流语句。</p>
       </div>
       <div class="card" id="run-runtime">
-        <h3>2. 安装运行时</h3>
-        <p>运行安装器，它会部署编译器、运行时、调试器，并将 <code>jvav</code> CLI 写入 PATH。安装过程全程离线可复核，日志位于 <code>%ProgramData%/JVAV/install.log</code>。</p>
+        <h3>2. 准备运行时</h3>
+        <p>当前版本是绿色可执行文件：下载 <code>jvav_dk27.exe</code> 后即可运行，无需安装器或写入 PATH。PowerShell 示例默认在仓库根目录执行。</p>
       </div>
       <div class="card" id="first-project">
         <h3>3. 创建第一个项目</h3>
-        <p>直接创建 <code>main.jvav</code> 文件，通过 <code>python JvavDK27.py -f main.jvav</code> 或双击 <code>jvav_dk27.exe</code> 运行。支持函数定义、类定义、完整控制流。用 <code>plugin load file_ops</code> 加载文件操作插件扩展功能。</p>
+        <p>直接创建 <code>main.jvav</code> 文件，通过 <code>python src/JvavDK27.py -f main.jvav</code> 或运行 <code>jvav_dk27.exe</code> 执行。支持函数定义、类定义、完整控制流。用 <code>plugin load file_ops</code> 加载文件操作插件扩展功能。</p>
       </div>
       <div class="card" id="publish-pkg">
         <h3>4. 发布与安装包</h3>
@@ -345,16 +348,16 @@ tnirp("答案是：" + rts(secret))
         <a class="btn ghost" href="./examples/advanced_demo.jvav">查看 advanced_demo.jvav (高级特性)</a></p>
       </div>
       <div class="card">
-        <h3>脑波协议 · 真正的接口</h3>
-        <p>JVAV 在启动时会绑定你的 EEG 适配层，将「思维模式」映射为指令序列。适配层是本地驱动，不经过云端。你可以在 <code>config/brainwave.yaml</code> 配置灵敏度与安全阈值。</p>
+        <h3>脑波协议 · 规划方向</h3>
+        <p>DK27 当前没有内置 EEG 设备绑定或 <code>config/brainwave.yaml</code>。协议页描述的是规划方向；现阶段可先运行普通脚本，再按协议草案接入外部适配层。</p>
       </div>
       <div class="card">
         <h3>安全与验真</h3>
-        <p>每个发行都附带签名，且 CLI 默认在构建后生成 <code>.sig</code> 签名。我们推荐在内网环境完成校验后再外发，避免「假包」流入生产。</p>
+        <p>当前发行提供 SHA256 校验值，可以用 PowerShell 的 <code>Get-FileHash</code> 复核。<code>.sig</code> 签名流程尚未实现。</p>
       </div>
       <div class="card">
         <h3>真实场景：仪式与工程并存</h3>
-        <p>我们相信「奇幻」不等于虚假。脑波调制需要严谨的工程流程：设备接地、阈值校验、包签名。保持敬畏，但不必迷信。</p>
+        <p>我们相信「奇幻」不等于虚假。现阶段把可验证的工程事实落在源码、测试与 SHA256 上；脑波设备接入属于后续规划。</p>
       </div>
     </section>
 
@@ -363,16 +366,19 @@ tnirp("答案是：" + rts(secret))
         <h3>常见问题 · 简明答复</h3>
         <ul style="color: var(--muted); line-height: 1.6; margin-left: 18px;">
           <li><strong>DK27 v6 有什么新特性？</strong> 补全倒序关键字：<code>ni</code>(in)、<code>ton</code>(not)、<code>nruter</code>(return)，新增倒序布尔常量 <code>eurT</code>/<code>eslaF</code>。v5 起支持完整Turing完备：160+倒序函数、递归函数、完整控制流、函数和类定义、插件系统。</li>
-          <li><strong>这是真的么？</strong> 是。你可以独立校验哈希与签名，任何人都能复现。</li>
+          <li><strong>这是真的么？</strong> 是。你可以独立校验 SHA256 与源码，任何人都能复现。</li>
           <li><strong>需要联网吗？</strong> 不需要。所有工具链离线可用，配置与构建均在本地。</li>
           <li><strong>兼容旧版 DK 吗？</strong> DK27 完全向下兼容 DK25/DK26 语法，并新增大量功能。</li>
-          <li><strong>如何确认不是机器人输出的幻觉？</strong> 打开安装目录查看可执行文件与日志，哈希与签名链是客观证据。</li>
+          <li><strong>如何确认不是机器人输出的幻觉？</strong> 对照源码、测试与 SHA256 校验值，它们都是客观证据。</li>
+<!-- release-block:faq_hash -->
+<!-- release:start -->
           <li><strong>SHA256校验值？</strong> <code>1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD</code></li>
+<!-- release:end -->
         </ul>
       </div>
       <div class="card">
         <h3>下一步</h3>
-        <p>下载 <code>jvav_dk27.exe</code>，运行示例程序，体验完整的Turing完备脑波编程。尝试编写递归函数、类定义，探索160+倒序函数的强大功能。让仪式感留在故事里，让工程事实落在哈希与签名上。</p>
+        <p>下载 <code>jvav_dk27.exe</code>，运行示例程序，体验完整的 Turing 完备脑波编程。尝试编写递归函数、类定义，探索 160+ 倒序函数的强大功能。让仪式感留在故事里，让工程事实落在源码、测试与 SHA256 上。</p>
       </div>
     </section>
 
@@ -409,7 +415,7 @@ tnirp("答案是：" + rts(secret))
         <h3>设计理念</h3>
         <p><strong>WORE/WORA</strong>：一次编写，到处运行。统一的运行时屏蔽硬件差异，开发者只需面向脚本与 API。</p>
         <p><strong>脑波原生</strong>：专为脑机接口应用设计，零阻力开发体验。</p>
-        <p><strong>安全可验证</strong>：每个发行附带SHA256哈希和签名，独立可复现。</p>
+        <p><strong>安全可验证</strong>：每个发行附带 SHA256 校验值，独立可复现。</p>
       </div>
       <div class="card">
         <h3>能做什么？</h3>
@@ -424,7 +430,10 @@ tnirp("答案是：" + rts(secret))
       <div class="card">
         <h3>安装与验证</h3>
         <p>安装极简：下载 <code>jvav_dk27.exe</code> 即可运行。验证SHA256：</p>
+<!-- release-block:verify_hash -->
+<!-- release:start -->
         <code style="font-size:12px;">1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD</code>
+<!-- release:end -->
       </div>
     </section>
   </main>
