@@ -3,18 +3,21 @@
 from typing import Dict, Optional
 
 from .spec import PackageSpec
+# Static imports are required so Nuitka/PyInstaller include every submodule.
+from . import (
+    atomic, cli, datetimeapi, errors, fs, gitapi, hashapi, jsonapi,
+    loggingapi, path, platformapi, process, programmatic, regexapi,
+    security, sqliteapi, testing, text, uuidapi,
+)
 
 MODULES = [
-    "path", "fs", "text", "jsonapi", "cli", "process",
-    "sqliteapi", "hashapi", "uuidapi", "datetimeapi", "atomic",
-    "regexapi", "gitapi", "errors", "loggingapi", "testing",
-    "platformapi", "programmatic", "security",
+    path, fs, text, jsonapi, cli, process,
+    sqliteapi, hashapi, uuidapi, datetimeapi, atomic,
+    regexapi, gitapi, errors, loggingapi, testing,
+    platformapi, programmatic, security,
 ]
 
-SPECS = []
-for _name in MODULES:
-    _module = __import__(f"{__package__}.{_name}", fromlist=["SPEC"])
-    SPECS.append(_module.SPEC)
+SPECS = [module.SPEC for module in MODULES]
 
 REGISTRY: Dict[str, PackageSpec] = {spec.name: spec for spec in SPECS}
 SHORT_NAMES: Dict[str, str] = {spec.name.split("/", 1)[1]: spec.name for spec in SPECS}
