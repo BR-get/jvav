@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RELEASE = json.loads((ROOT / 'release.json').read_text(encoding='utf-8'))
 TESTS = RELEASE['tests']
 DEFAULT_ARTIFACT = RELEASE['artifacts'].get('jvav_nuitka', RELEASE['artifacts']['jvav_pyinstaller'])
-RELEASE_URL = "https://github.com/BR-get/jvav/releases/tag/v6"
+RELEASE_URL = f"https://github.com/BR-get/jvav/releases/tag/{RELEASE['release_tag']}"
 
 PROJECT_STATUS = {
     "project_name": RELEASE['product'],

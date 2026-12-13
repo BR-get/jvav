@@ -182,9 +182,9 @@ def main():
   • test.jvav              (基础演示)
 
 JVAV 源码：
-  • src/jvav.py            (160+ 函数库)
-  • JvavDK26.py            (扩展版本)
-  • JvavDK25.py            (基础版本)
+  • src/jvav.py            (当前解释器，160+ 函数库)
+  • src/jvavpkg.py         (包管理器)
+  • src/enevj.py           (环境管理器)
 """)
     
     print("\n🎯 下一步")

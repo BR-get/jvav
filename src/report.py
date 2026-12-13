@@ -14,7 +14,7 @@ if sys.platform == 'win32':
 
 ROOT = Path(__file__).resolve().parent.parent
 release = json.loads((ROOT / 'release.json').read_text(encoding='utf-8'))
-RELEASE_URL = "https://github.com/BR-get/jvav/releases/tag/v6"
+RELEASE_URL = f"https://github.com/BR-get/jvav/releases/tag/{release['release_tag']}"
 
 print("=" * 70)
 print(f"🎉 {release['product']} {release['version']} 发布报告")

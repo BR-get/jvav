@@ -10,7 +10,7 @@
 
 ## 1. 修改解释器代码
 
-唯一在运行的源码是 `src/jvav.py`（JVAV 27.7）。`src/JvavDK25.py`、`src/JvavDK26.py` 是遗留版本，**不要改动**。
+唯一在运行的源码是 `src/jvav.py`（JVAV 27.7）。历史版本源码保存在 `legacy/interpreters` 存档分支，不参与当前构建。
 
 关键代码位置：
 - 倒序内置函数表：`SafeEvaluator._install_reversed_helpers()`（新增函数在这里加）

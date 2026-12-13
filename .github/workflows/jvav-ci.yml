@@ -42,6 +42,7 @@ jobs:
           python tests/test_enevj.py
           python tests/test_install_script.py
           python tests/test_jvav_stdlib.py
+          python tests/test_github_actions.py
           python tools/check_stdlib_manifest.py
           python src/sync_release_info.py --check
 
@@ -173,6 +174,7 @@ jobs:
         run: |
           set -euo pipefail
           BASE_TAG=$(python -c "import json; print(json.load(open('release.json', encoding='utf-8'))['release_tag'])")
+          TITLE=$(python -c "import json; d=json.load(open('release.json', encoding='utf-8')); print(d['product'] + ' ' + d['version'] + ' CI draft')")
           if gh release view "$BASE_TAG" >/dev/null 2>&1; then
             TAG="${BASE_TAG}-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           else
@@ -182,7 +184,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" local-build/jvav.exe local-build/jvavpkg.exe local-build/enevj.exe local-build/jvav-pyinstaller.exe local-build/jvavpkg-pyinstaller.exe local-build/SHA256SUMS.txt --clobber
           else
-            gh release create "$TAG" --draft --title "JVAV 27.6 CI draft" --notes "$BODY" \
+            gh release create "$TAG" --draft --title "$TITLE" --notes "$BODY" \
               local-build/jvav.exe local-build/jvavpkg.exe local-build/enevj.exe \
               local-build/jvav-pyinstaller.exe local-build/jvavpkg-pyinstaller.exe \
               local-build/SHA256SUMS.txt
@@ -249,9 +251,12 @@ jobs:
         shell: pwsh
         run: |
           try {
+            $release = Get-Content release.json -Raw | ConvertFrom-Json
+            $versionPattern = [regex]::Escape($release.version)
+            $tagPattern = [regex]::Escape($release.release_tag)
             $text = (Invoke-WebRequest -UseBasicParsing 'https://jvav-with-u.top/install.ps1' -TimeoutSec 60).Content
-            if ($text -notmatch 'JVAV 27\.6') { Write-Warning 'Online installer version mismatch' }
-            if ($text -notmatch 'releases/download/v27\.6/') { Write-Warning 'Online installer release URL mismatch' }
+            if ($text -notmatch "JVAV $versionPattern") { Write-Warning 'Online installer version mismatch' }
+            if ($text -notmatch "releases/download/$tagPattern/") { Write-Warning 'Online installer release URL mismatch' }
           } catch {
             Write-Warning "Online installer check failed: $($_.Exception.Message)"
           }

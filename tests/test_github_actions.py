@@ -18,6 +18,7 @@ def test_workflow_jobs_are_split():
         assert job in text, job
     assert "name: Create draft Release" in text
     assert "name: Installer smoke (local build)" in text
+    assert "python tests/test_github_actions.py" in text
 
 
 def test_workflow_uses_local_build_artifacts():
@@ -37,6 +38,13 @@ def test_release_consistency_separate_message():
     assert "::notice::Build SHA256 differs from release.json" in text
     assert "published asset hashes remain authoritative" in text
     assert "${BASE_TAG}-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" in text
+    assert "TITLE=$(python -c" in text
+    assert '--title "$TITLE"' in text
+    assert "release.json -Raw" in text
+    assert "[regex]::Escape($release.version)" in text
+    assert "[regex]::Escape($release.release_tag)" in text
+    assert "27.6" not in text
+    assert "v27\\.6" not in text
 
 
 if __name__ == "__main__":

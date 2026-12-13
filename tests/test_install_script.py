@@ -40,6 +40,17 @@ def test_docs_install_command():
     assert "irm https://jvav-with-u.top/install.ps1 | iex" in downloads
     assert "install-wizard" in downloads
 
+    stdlib = (ROOT / "help-stdlib.html").read_text(encoding="utf-8")
+    assert 'href="./assets/styles.css"' in stdlib
+    assert "20 个官方包" in stdlib
+    assert "httpserver" in stdlib
+
+    archive = (ROOT / "downloads" / "archive" / "index.html").read_text(encoding="utf-8")
+    assert "jvav_dk26.exe" in downloads
+    assert "jvav_JVAV26.exe" not in downloads
+    assert "jvav_dk26.exe" in archive
+    assert "jvav_JVAV26.exe" not in archive
+
 
 def test_source_layout():
     assert (ROOT / "src" / "jvav.py").is_file()
