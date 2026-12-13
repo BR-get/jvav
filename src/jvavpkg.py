@@ -3,8 +3,8 @@
 """
 jvavpkg.py - JVAV 包管理器 (P1/P2)
 
-一包一仓库，仓库文件直存，Git tag = 版本。
->100MB 资产不进仓库，通过 jvavpkg.links 外链下载（强制 SHA256 校验）。
+一包一仓库，清单与源码直存，Git tag = 版本。
+二进制资产优先从 GitHub Release 获取；jvavpkg.links 仍可用于大文件外链（强制 SHA256 校验）。
 
 命令:
   jvavpkg.py info <name|owner/repo> [--version <tag>]
@@ -143,6 +143,23 @@ class GitHubClient:
 
     def get_url(self, url: str) -> bytes:
         return self._request(url)
+
+    def get_release_asset(self, owner: str, repo: str, tag: str,
+                          asset_name: str) -> bytes:
+        """Download one asset from a GitHub Release via its browser download URL."""
+        meta = self.get_json(f"{API_BASE}/repos/{owner}/{repo}/releases/tags/{tag}")
+        for asset in meta.get("assets", []):
+            if asset.get("name") == asset_name:
+                url = asset.get("browser_download_url")
+                if not url:
+                    raise JVAVPkgError(f"Release asset {asset_name} has no download URL")
+                req = urllib.request.Request(url, headers=self.headers)
+                try:
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        return resp.read()
+                except urllib.error.HTTPError as e:
+                    raise JVAVPkgError(f"HTTP {e.code} downloading {asset_name}: {e.reason}")
+        raise JVAVPkgError(f"Release asset {asset_name} not found in {owner}/{repo}@{tag}")
 
 
 class PackageCache:
@@ -506,12 +523,18 @@ class PackageManager:
         pkg_type = node.manifest.get("type", "library")
         assets = (node.manifest.get("assets", {}).get(PLATFORM, {}) or {})
         asset_rel = assets.get("program") if pkg_type == "program" else assets.get("source")
-        if not asset_rel:
+        asset_cfg = assets.get("release")
+        if not asset_rel and not isinstance(asset_cfg, dict):
             raise JVAVPkgError(
                 f"No '{'program' if pkg_type == 'program' else 'source'}' asset "
                 f"for platform '{PLATFORM}' in {node.name}@{node.ref}"
             )
-        basename = Path(asset_rel).name
+        basename = Path(asset_rel).name if asset_rel else "release-asset"
+        if isinstance(asset_cfg, dict):
+            tag = asset_cfg.get("tag") or node.ref
+            asset_name = asset_cfg.get("asset") or basename
+            print(f"[install] GitHub Release asset -> {owner}/{repo_name}@{tag}/{asset_name}")
+            return asset_name, self.github.get_release_asset(owner, repo_name, tag, asset_name)
         links = self.cache.get_links(owner, repo_name, node.ref)
         if basename in links:
             entry = links[basename]

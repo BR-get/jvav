@@ -5,12 +5,12 @@
   "status": "Production Ready · Turing 完备脑波编程语言",
   "tests": {
     "interpreter": 11,
-    "package_manager": 18,
-    "total": 29
+    "package_manager": 19,
+    "total": 30
   },
   "artifacts": {
     "jvav_dk27": {
-      "path": "downloads/jvav_dk27.exe",
+      "asset": "jvav_dk27.exe",
       "label": "JVAV DK 27 v6",
       "build": "PyInstaller",
       "date": "2026-08-08",
@@ -19,7 +19,7 @@
       "status": "latest"
     },
     "jvav_dk27_nuitka": {
-      "path": "downloads/jvav_dk27_nuitka.exe",
+      "asset": "jvav_dk27_nuitka.exe",
       "label": "JVAV DK 27 v6 (Nuitka 试点)",
       "build": "Nuitka",
       "date": "2026-08-10",
@@ -28,7 +28,7 @@
       "status": "pilot"
     },
     "jvavpkg": {
-      "path": "downloads/jvavpkg.exe",
+      "asset": "jvavpkg.exe",
       "label": "jvavpkg 包管理器",
       "build": "PyInstaller",
       "date": "2026-08-10",
@@ -37,7 +37,7 @@
       "status": "latest"
     },
     "jvavpkg_nuitka": {
-      "path": "downloads/jvavpkg_nuitka.exe",
+      "asset": "jvavpkg_nuitka.exe",
       "label": "jvavpkg 包管理器 (Nuitka 试点)",
       "build": "Nuitka",
       "date": "2026-08-10",
@@ -46,16 +46,16 @@
       "status": "pilot"
     },
     "jvav_dk26": {
-      "path": "downloads/jvav_dk26.exe",
+      "asset": "jvav_dk26.exe",
       "label": "JVAV DK 26",
       "build": "PyInstaller",
       "date": "2026-02-23",
-      "sha256": "031821EEE4DABF1BF9BFA7F4273577096E9AED9352CBEB5B422825E8B8495380",
+      "sha256": "519A1288921DAD8E644B4FC13D3D29ADB9DD1F653C8A143D752E88926BF97EDC",
       "size_mb": 8.7,
       "status": "stable"
     },
     "jvav_dk25_archive": {
-      "path": "downloads/archive/jvav.exe",
+      "asset": "jvav.exe",
       "label": "JVAV DK 25 (归档)",
       "build": "PyInstaller",
       "date": "2026-02-23",
@@ -64,7 +64,7 @@
       "status": "archive"
     },
     "jvav_dk26_archive": {
-      "path": "downloads/archive/jvav_dk26.exe",
+      "asset": "jvav_dk26.exe",
       "label": "JVAV DK 26 (归档副本)",
       "build": "PyInstaller",
       "date": "2026-02-23",

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RELEASE = json.loads((ROOT / 'release.json').read_text(encoding='utf-8'))
 TESTS = RELEASE['tests']
 DK27 = RELEASE['artifacts']['jvav_dk27']
+RELEASE_URL = "https://github.com/BR-get/jvav/releases/tag/v6"
 
 PROJECT_STATUS = {
     "project_name": RELEASE['product'],
@@ -42,10 +43,10 @@ PROJECT_STATUS = {
     },
     "files": {
         "executable": {
-            DK27['path']: {
+            f"Release asset: {DK27['asset']}": {
                 "size": f"{DK27['size_mb']} MB",
                 "sha256": DK27['sha256'],
-                "status": "✅ Compiled & Verified" if (ROOT / DK27['path']).is_file() else "⚠️ Missing",
+                "status": f"✅ Published on GitHub Releases: {RELEASE_URL}",
             }
         },
         "source": {

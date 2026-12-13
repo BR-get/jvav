@@ -73,6 +73,7 @@ class FakeGitHub:
     def __init__(self, repos):
         self.repos = repos  # {name: FakeRepo}
         self.calls = {"tags": 0, "raw": 0, "url": 0}
+        self.release_assets = {}
 
     def _repo(self, owner, name):
         for r in self.repos.values():
@@ -95,6 +96,12 @@ class FakeGitHub:
     def get_url(self, url):
         self.calls["url"] += 1
         raise JVAVPkgError(f"unexpected external URL in test: {url}")
+
+    def get_release_asset(self, owner, repo, tag, asset_name):
+        key = (owner, repo, tag, asset_name)
+        if key in self.release_assets:
+            return self.release_assets[key]
+        raise JVAVPkgError(f"release asset not found: {key}")
 
 
 # ---------------------------------------------------------------------------
@@ -429,6 +436,23 @@ def test_failed_install_leaves_no_state():
         pm.cleanup()
 
 
+def test_install_from_release_asset():
+    repo = FakeRepo("tool")
+    manifest = {
+        "name": "tool", "type": "program", "assets": {"win64": {
+            "release": {"tag": "v6", "asset": "jvavpkg.exe"}
+        }}
+    }
+    repo.add("v6.0.0", {"jvavpkg.json": json.dumps(manifest).encode("utf-8")})
+    gh = FakeGitHub({"tool": repo})
+    gh.release_assets[("BR-get", "tool", "v6", "jvavpkg.exe")] = b"MZ-release-binary"
+    pm = TestPM(gh)
+    pm.cmd_install("BR-get/tool")
+    installed = pm.packages_dir / "tool" / "bin" / "jvavpkg.exe"
+    assert installed.read_bytes() == b"MZ-release-binary"
+    pm.cleanup()
+
+
 if __name__ == "__main__":
     tests = [
         test_version_tuple_and_satisfies,
@@ -449,6 +473,7 @@ if __name__ == "__main__":
         test_auto_install_disabled_by_default,
         test_auto_install_with_explicit_alias,
         test_failed_install_leaves_no_state,
+        test_install_from_release_asset,
     ]
     passed = 0
     for t in tests:

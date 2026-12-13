@@ -31,6 +31,7 @@ python src/jvavpkg.py list
 <!-- release:start -->
 - 发行：JVAV DK 27 v6
 - SHA256：`1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD`
+- 下载：https://github.com/BR-get/jvav/releases/tag/v6
 <!-- release:end -->
 
 发布事实的唯一来源是 `release.json`。修改版本、日期、测试数或产物哈希后，运行 `python src/sync_release_info.py --write`，再用 `--check` 校验喵。

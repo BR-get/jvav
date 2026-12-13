@@ -4,7 +4,7 @@
 
 <!-- release-block:latest -->
 <!-- release:start -->
-> 当前版本：DK6 2026-08-08 · 产物 `downloads/jvav_dk27.exe`
+> 当前版本：DK6 2026-08-08 · 发布资产位于 GitHub Releases `v6`
 <!-- release:end -->
 
 ## 1. 修改解释器代码
@@ -45,8 +45,9 @@ Copy-Item dist\jvav_dk27.exe downloads\jvav_dk27.exe -Force
 
 <!-- release-block:hashes -->
 <!-- release:start -->
-- `downloads/jvav_dk27.exe` → `1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD`（与 `release.json` 一致 ✓）
-- `downloads/jvav_dk26.exe` → `031821EEE4DABF1BF9BFA7F4273577096E9AED9352CBEB5B422825E8B8495380`（`downloads/archive/jvav_dk26.exe` 是另一份归档副本，哈希单独记录）
+当前产物的实际哈希（用于核对文档是否过期）：
+- `jvav_dk27.exe` → `1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD`（与 `release.json` 一致 ✓）
+- `jvav_dk26.exe` → `519A1288921DAD8E644B4FC13D3D29ADB9DD1F653C8A143D752E88926BF97EDC`（根下载与归档副本是两个不同资产，哈希单独记录）
 <!-- release:end -->
 
 ## 4. 发布信息来源与同步范围

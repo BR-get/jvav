@@ -60,8 +60,9 @@
               <td><strong>jvav_dk27.exe</strong></td>
               <td>JVAV DK v6 · 2026-08-08 (倒序关键字 ni/ton/nruter + 布尔常量)</td>
               <td><code style="font-size:0.65em; word-break:break-all;">1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD</code></td>
+              <td><a class="btn primary" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27.exe">下载</a></td>
 <!-- release:end -->
-              <td><a class="btn primary" href="./jvav_dk27.exe">下载</a></td>
+              <td><a class="btn primary" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27.exe">下载</a></td>
             </tr>
             <tr>
 <!-- release-block:dk27_nuitka_rows -->
@@ -69,8 +70,9 @@
               <td><strong>jvav_dk27_nuitka.exe</strong></td>
               <td>JVAV DK v6 (Nuitka 试点) · 体积 -24% · 启动快 ~51% · 沙箱验证通过 · 2026-08-10</td>
               <td><code style="font-size:0.65em; word-break:break-all;">C96950A6F42423A24FF737DE1354C4C6503C8E638C42B864AD1280890EFE1330</code></td>
+              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27_nuitka.exe">下载试点版</a></td>
 <!-- release:end -->
-              <td><a class="btn ghost" href="./jvav_dk27_nuitka.exe">下载试点版</a></td>
+              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27_nuitka.exe">下载试点版</a></td>
             </tr>
             <tr>
               <td>examples/guess_number.jvav</td>
@@ -103,13 +105,13 @@
               <td><strong>jvavpkg.exe</strong></td>
               <td>包管理器（PyInstaller）· 仓库文件分发 · 依赖解析 · 2026-08-10</td>
               <td><code style="font-size:0.65em; word-break:break-all;">BD86627C7969E5039EC0E2BB676ACE0D75E01FE5263A3AD770EB0AB7189E637F</code></td>
-              <td><a class="btn primary" href="./jvavpkg.exe">下载</a></td>
+              <td><a class="btn primary" href="https://github.com/BR-get/jvav/releases/download/v6/jvavpkg.exe">下载</a></td>
             </tr>
             <tr>
               <td><strong>jvavpkg_nuitka.exe</strong></td>
               <td>包管理器（Nuitka 试点）· 体积 -23% · 启动快 ~43% · 2026-08-10</td>
               <td><code style="font-size:0.65em; word-break:break-all;">1F05904F6741E9A542537DED9DB8ECB2265FC20FF7EC7F84E51EDF0D0CFAAB6B</code></td>
-              <td><a class="btn ghost" href="./jvavpkg_nuitka.exe">下载试点版</a></td>
+              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvavpkg_nuitka.exe">下载试点版</a></td>
             </tr>
           </tbody>
         </table>
@@ -135,7 +137,7 @@ jvavpkg list                      # 查看已装包</pre>
               <td>jvav_dk26.exe</td>
               <td>DK26 · 2026-02-23</td>
               <td><code style="font-size:0.65em; word-break:break-all;">031821EEE4DABF1BF9BFA7F4273577096E9AED9352CBEB5B422825E8B8495380</code></td>
-              <td><a class="btn ghost" href="./jvav_dk26.exe">下载</a></td>
+              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk26.exe">下载</a></td>
             </tr>
           </tbody>
         </table>
@@ -155,7 +157,7 @@ jvavpkg list                      # 查看已装包</pre>
             <tr>
               <td>jvav.exe</td>
               <td>DK25 · 2026-02-23</td>
-              <td><a class="btn ghost" href="./archive/jvav.exe">下载</a></td>
+              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav.exe">下载</a></td>
             </tr>
           </tbody>
         </table>
@@ -178,8 +180,8 @@ jvavpkg list                      # 查看已装包</pre>
         <h3>如何校验 SHA256</h3>
         <p class="meta">下载后核验文件完整性，确保不是被篡改的「假包」。</p>
         <pre style="background:#f6f8fb;padding:12px;border-radius:10px;overflow:auto;">
-# Windows PowerShell（仓库根目录）
-Get-FileHash .\downloads\jvav_dk27.exe -Algorithm SHA256
+# Windows PowerShell（下载 jvav_dk27.exe 后）
+Get-FileHash .\jvav_dk27.exe -Algorithm SHA256
 
 # 与上表公布的值逐一比对即可</pre>
         <p class="meta" style="margin-top:8px;">SHA256 是客观的完整性证据。外链资产（>100MB）由包管理器强制校验。</p>
