@@ -660,7 +660,7 @@ class PackageManager:
         package = {
             "name": pkg_name,
             "version": pkg_version.lstrip("v"),
-            "jvav_version": "DK27",
+            "jvav_version": "27.6",
             "main": main_file,
             "files": files,
             "build_info": {

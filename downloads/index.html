@@ -34,19 +34,32 @@
         <h3>下载索引 · 快速直达</h3>
         <p class="meta">选择你要获取的工具，或查看完整文件清单。</p>
         <div class="doc-index" style="margin-top:12px;">
-          <a href="#dk27">JVAV DK 27 解释器</a>
+          <a href="#install-wizard">一键安装向导</a>
+          <a href="#JVAV 27">JVAV 27 解释器</a>
           <a href="#jvavpkg">jvavpkg 包管理器</a>
-          <a href="#dk26">JVAV DK 26 扩展版</a>
-          <a href="#dk25">JVAV DK 25 兼容版</a>
+          <a href="#JVAV26">JVAV 26 扩展版</a>
+          <a href="#JVAV25">JVAV 25 兼容版</a>
           <a href="#archive">历史版本存档</a>
           <a href="#verify">如何校验 SHA256</a>
         </div>
       </div>
     </section>
 
+    <section class="section" id="install-wizard">
+      <div class="card">
+<!-- release-block:install_wizard -->
+<!-- release:start -->
+        <h3>一键安装向导</h3>
+        <p class="meta">Windows PowerShell 安装 JVAV 运行时、jvavpkg 与 enevj。默认 Nuitka 通道。</p>
+        <pre>irm https://jvav-with-u.top/install.ps1 | iex</pre>
+        <pre>irm https://jvav-with-u.top/install.ps1 | iex { -Default }</pre>
+<!-- release:end -->
+      </div>
+    </section>
+
     <section class="section" id="dk27">
       <div class="card">
-        <h3>JVAV DK 27 完整功能版 ⭐ 最新推荐</h3>
+        <h3>JVAV 27.6 完整功能版 ⭐ 最新推荐</h3>
         <p class="meta">Windows x64 可执行文件 · 约 8.7 MB · 最新稳定版 · Turing 完备</p>
         <p>完整功能实现：支持函数定义、类定义、所有控制流（if/elif/else/try/except/for/while）、插件系统、项目管理、脑波接口配置。包含 <strong>160+ 倒序 Python 函数库</strong>与完整文档。Turing 完备语言。</p>
         <table class="table">
@@ -57,22 +70,20 @@
             <tr>
 <!-- release-block:dk27_rows -->
 <!-- release:start -->
-              <td><strong>jvav_dk27.exe</strong></td>
-              <td>JVAV DK v6 · 2026-08-08 (倒序关键字 ni/ton/nruter + 布尔常量)</td>
-              <td><code style="font-size:0.65em; word-break:break-all;">1D29F00D214C8A744623BCDAA83DE1FB4997601EA351427F597095E81EFDCAFD</code></td>
-              <td><a class="btn primary" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27.exe">下载</a></td>
+              <td><strong>jvav.exe</strong></td>
+              <td>JVAV 27.6 · Nuitka 默认通道</td>
+              <td><code>6FCF0B316709DD4D33F26A116190F6609BE01464DF9B804A32F7C0DEDDD68C04</code></td>
+              <td><a class="btn primary" href="https://github.com/BR-get/jvav/releases/download/v27.6/jvav.exe">下载</a></td>
 <!-- release:end -->
-              <td><a class="btn primary" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27.exe">下载</a></td>
             </tr>
             <tr>
 <!-- release-block:dk27_nuitka_rows -->
 <!-- release:start -->
-              <td><strong>jvav_dk27_nuitka.exe</strong></td>
-              <td>JVAV DK v6 (Nuitka 试点) · 体积 -24% · 启动快 ~51% · 沙箱验证通过 · 2026-08-10</td>
-              <td><code style="font-size:0.65em; word-break:break-all;">C96950A6F42423A24FF737DE1354C4C6503C8E638C42B864AD1280890EFE1330</code></td>
-              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27_nuitka.exe">下载试点版</a></td>
+              <td><strong>jvav-pyinstaller.exe</strong></td>
+              <td>JVAV 27.6 · PyInstaller 兼容存档</td>
+              <td><code>5EF0DF97812AEF85B11D8705145BA020CB1EFD8EF8C80940BC51470CE169BBC9</code></td>
+              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v27.6/jvav-pyinstaller.exe">下载兼容存档</a></td>
 <!-- release:end -->
-              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk27_nuitka.exe">下载试点版</a></td>
             </tr>
             <tr>
               <td>examples/guess_number.jvav</td>
@@ -123,9 +134,9 @@ jvavpkg list                      # 查看已装包</pre>
       </div>
     </section>
 
-    <section class="section" id="dk26">
+    <section class="section" id="JVAV26">
       <div class="card">
-        <h3>JVAV DK 26 扩展版</h3>
+        <h3>JVAV 26 扩展版</h3>
         <p class="meta">Windows x64 可执行文件 · 约 8.7 MB · 稳定版</p>
         <p>包含插件系统、模块导入、扩展标准库（文件操作、网络、时间、数学等）。支持脚本开发与项目构建。支持完整的函数定义、类定义和所有控制流特性。</p>
         <table class="table">
@@ -134,19 +145,19 @@ jvavpkg list                      # 查看已装包</pre>
           </thead>
           <tbody>
             <tr>
-              <td>jvav_dk26.exe</td>
-              <td>DK26 · 2026-02-23</td>
+              <td>jvav_JVAV26.exe</td>
+              <td>JVAV26 · 2026-02-23</td>
               <td><code style="font-size:0.65em; word-break:break-all;">031821EEE4DABF1BF9BFA7F4273577096E9AED9352CBEB5B422825E8B8495380</code></td>
-              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_dk26.exe">下载</a></td>
+              <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav_JVAV26.exe">下载</a></td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="section" id="dk25">
+    <section class="section" id="JVAV25">
       <div class="card">
-        <h3>JVAV DK 25 兼容版</h3>
+        <h3>JVAV 25 兼容版</h3>
         <p class="meta">Windows x64 可执行文件 · 约 8.0 MB · 基础版本 · 已归档</p>
         <p>首个公开发布的脑波原生解释器，包含 32 个内置倒序函数，支持基本脚本运行与项目管理。现已归档。</p>
         <table class="table">
@@ -156,7 +167,7 @@ jvavpkg list                      # 查看已装包</pre>
           <tbody>
             <tr>
               <td>jvav.exe</td>
-              <td>DK25 · 2026-02-23</td>
+              <td>JVAV25 · 2026-02-23</td>
               <td><a class="btn ghost" href="https://github.com/BR-get/jvav/releases/download/v6/jvav.exe">下载</a></td>
             </tr>
           </tbody>
@@ -169,8 +180,8 @@ jvavpkg list                      # 查看已装包</pre>
         <h3>历史版本存档</h3>
         <p class="meta">已发布的旧版本，保持可验证性。</p>
         <ul style="color: var(--muted); line-height: 1.6; margin: 8px 0 12px 18px;">
-          <li><strong>JVAV DK 26</strong> (2026-02-23) - 插件系统 · 扩展库 · 80+ 函数</li>
-          <li><strong>JVAV DK 25</strong> (2026-02-23) - 基础版 · 32 个内置函数</li>
+          <li><strong>JVAV 26</strong> (2026-02-23) - 插件系统 · 扩展库 · 80+ 函数</li>
+          <li><strong>JVAV 25</strong> (2026-02-23) - 基础版 · 32 个内置函数</li>
           <li>JVAV DK 24 / 23 / 22 — 原型版本（仅留档，无下载）</li>
           <li>JVAV DK 120 / 19 / 17 / 5.20 — 实验版本（仅留档，无下载）</li>
         </ul>
@@ -180,8 +191,8 @@ jvavpkg list                      # 查看已装包</pre>
         <h3>如何校验 SHA256</h3>
         <p class="meta">下载后核验文件完整性，确保不是被篡改的「假包」。</p>
         <pre style="background:#f6f8fb;padding:12px;border-radius:10px;overflow:auto;">
-# Windows PowerShell（下载 jvav_dk27.exe 后）
-Get-FileHash .\jvav_dk27.exe -Algorithm SHA256
+# Windows PowerShell（下载 jvav.exe 后）
+Get-FileHash .\jvav.exe -Algorithm SHA256
 
 # 与上表公布的值逐一比对即可</pre>
         <p class="meta" style="margin-top:8px;">SHA256 是客观的完整性证据。外链资产（>100MB）由包管理器强制校验。</p>
@@ -203,3 +214,6 @@ Get-FileHash .\jvav_dk27.exe -Algorithm SHA256
   </script>
 </body>
 </html>
+
+
+

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DK27 发布报告生成器（数据来自 release.json）"""
+"""JVAV 27.6 发布报告生成器（数据来自 release.json）"""
 
 import io
 import json

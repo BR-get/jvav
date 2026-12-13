@@ -1,0 +1,381 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+JVAV 27.6 Windows installer / environment manager bootstrapper.
+.DESCRIPTION
+Supports interactive wizard, silent defaults, channel selection, PATH conflict
+detection, SHA256 verification, caching, version rollback, self-test, uninstall,
+examples, shortcuts, and enevj installation.
+#>
+[CmdletBinding()]
+param(
+    [Alias('DefaultInstall')][switch]$Default,
+    [Alias('InstallDirectory')][string]$InstallDir = '',
+    [ValidateSet('nuitka-stable','pyinstaller-legacy')][string]$Channel = 'nuitka-stable',
+    [ValidateSet('user','machine','none')][string]$PathScope = 'user',
+    [switch]$NoPath,
+    [switch]$Force,
+    [switch]$SelfTest,
+    [switch]$RepairPath,
+    [switch]$Uninstall,
+    [switch]$Rollback,
+    [string]$CacheDir,
+    [switch]$NoCache,
+    [switch]$Samples,
+    [switch]$NoSamples,
+    [switch]$Shortcuts,
+    [switch]$NoShortcuts,
+    [Alias('NoEnevj')][switch]$SkipEnevj,
+    [switch]$NoPrompt,
+    [switch]$Preview,
+    [switch]$PurgeLogs,
+    [string]$Runtime = 'jvav27-27.6',
+    [string]$Version = '27.6'
+)
+
+$ErrorActionPreference = 'Stop'
+$ReleaseTag = 'v27.6'
+$BaseUrl = 'https://github.com/BR-get/jvav/releases/download/v27.6/'
+$RuntimeName = 'jvav27'
+$Product = "JVAV $Version"
+
+$Assets = @{
+    'nuitka-stable' = @(
+        @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='6FCF0B316709DD4D33F26A116190F6609BE01464DF9B804A32F7C0DEDDD68C04'; Size=6.9; Kind='runtime' },
+        @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='D11FBBBDDE839F5CA20EA6D8DCCFE24B27CE095AE0E2BA34B3BDDD6D3072832D'; Size=6.9; Kind='package-manager' },
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='0138DB329E7ADF9B07F8CB16B2FDA93E822C0381CF52ACB5E0C469B2E4DCFC27'; Size=4.2; Kind='environment-manager' }
+    )
+    'pyinstaller-legacy' = @(
+        @{ Asset='jvav-pyinstaller.exe'; Alias='jvav.exe'; Sha256='5EF0DF97812AEF85B11D8705145BA020CB1EFD8EF8C80940BC51470CE169BBC9'; Size=9.2; Kind='runtime' },
+        @{ Asset='jvavpkg-pyinstaller.exe'; Alias='jvavpkg.exe'; Sha256='A1AE81DBD144D88D4726344103D4DD81084639B200258271346C8D88FAF096CD'; Size=9.1; Kind='package-manager' },
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='0138DB329E7ADF9B07F8CB16B2FDA93E822C0381CF52ACB5E0C469B2E4DCFC27'; Size=4.2; Kind='environment-manager' }
+    )
+}
+
+function Write-Step($message) { Write-Host "`n==> $message" -ForegroundColor Cyan }
+function Write-Info($message) { Write-Host $message }
+function Write-Warn2($message) { Write-Host "WARN: $message" -ForegroundColor Yellow }
+function Write-Fail($message) { throw $message }
+
+function Get-IsAdmin {
+    if ($IsLinux -or $IsMacOS) { return $false }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    (New-Object Security.Principal.WindowsPrincipal($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Normalize-Path([string]$path) {
+    if ([string]::IsNullOrWhiteSpace($path)) { return '' }
+    $item = $path.Trim().TrimEnd('\','/')
+    return $item.ToLowerInvariant()
+}
+
+function Get-PathEntries([string]$target) {
+    if ($target -eq 'user') { return @(([Environment]::GetEnvironmentVariable('Path','User') -split ';' | Where-Object { $_ })) }
+    if ($target -eq 'machine') { return @(([Environment]::GetEnvironmentVariable('Path','Machine') -split ';' | Where-Object { $_ })) }
+    return @(([Environment]::GetEnvironmentVariable('Path','Process') -split ';' | Where-Object { $_ }))
+}
+
+function Add-PathEntry([string]$dir, [string]$scope) {
+    if ($scope -eq 'none' -or $NoPath) { return }
+    if ($scope -eq 'machine' -and -not (Get-IsAdmin)) {
+        Write-Warn2 'Machine PATH requires administrator; using user PATH.'
+        $scope = 'user'
+    }
+    $name = if ($scope -eq 'machine') { 'Machine' } else { 'User' }
+    $entries = @(Get-PathEntries $name)
+    $normalized = @($entries | ForEach-Object { Normalize-Path $_ })
+    if ($normalized -notcontains (Normalize-Path $dir)) {
+        $updated = ($entries + $dir) -join ';'
+        [Environment]::SetEnvironmentVariable('Path', $updated, $name)
+        Write-Info "Added to $scope PATH: $dir"
+    } else {
+        Write-Info "PATH already configured: $dir"
+    }
+    $env:Path = "$dir;$($env:Path)"
+}
+
+function Remove-PathEntry([string]$dir) {
+    foreach ($scope in @('User','Machine')) {
+        if ($scope -eq 'Machine' -and -not (Get-IsAdmin)) { continue }
+        $entries = @(Get-PathEntries $scope.ToLower())
+        $target = Normalize-Path $dir
+        $kept = @($entries | Where-Object { (Normalize-Path $_) -ne $target })
+        [Environment]::SetEnvironmentVariable('Path', ($kept -join ';'), $scope)
+    }
+}
+
+function Test-Writable([string]$dir) {
+    try {
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        $probe = Join-Path $dir ('.jvav-probe-' + [guid]::NewGuid().ToString('N'))
+        [IO.File]::WriteAllText($probe, 'ok')
+        Remove-Item -Force $probe
+        return $true
+    } catch { return $false }
+}
+
+function Get-CandidateScore([string]$dir) {
+    $score = 0
+    if (-not (Test-Writable $dir)) { return -10000 }
+    if (Test-Path (Join-Path $dir 'install.json')) { $score += 100 }
+    $allPath = @(Get-PathEntries 'user') + @(Get-PathEntries 'machine') + @(Get-PathEntries 'process')
+    if ($allPath | Where-Object { (Normalize-Path $_) -eq (Normalize-Path $dir) }) { $score += 80 }
+    $drive = (Get-Item $dir).PSDrive.Name
+    $systemDrive = $env:SystemDrive.TrimEnd(':')
+    if ($drive -ne $systemDrive) { $score += 50 } else { $score -= 30 }
+    try {
+        $vol = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='${drive}:'"
+        $freeGb = $vol.FreeSpace / 1GB
+        if ($freeGb -ge 1) { $score += 30 }
+        if ($vol.FileSystem -eq 'NTFS') { $score += 10 }
+        if ($vol.FileSystem -eq 'exFAT') { $score -= 25 }
+        if ($vol.FreeSpace / $vol.Size -lt 0.1) { $score -= 20 }
+    } catch {}
+    return $score
+}
+
+function Get-DefaultInstallBase {
+    $candidates = @()
+    $envEntry = @(Get-PathEntries 'user') + @(Get-PathEntries 'machine') + @(Get-PathEntries 'process') |
+        Where-Object { $_ -match 'jvav' } | Select-Object -First 1
+    if ($envEntry) { $candidates += $envEntry }
+    $candidates += 'D:\jvav'
+    foreach ($drive in (Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3")) {
+        $root = $drive.DeviceID
+        if ($root -ne ($env:SystemDrive + '\')) { $candidates += (Join-Path $root 'jvav') }
+    }
+    $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\JVAV')
+    $scored = @()
+    foreach ($candidate in ($candidates | Select-Object -Unique)) {
+        $score = Get-CandidateScore $candidate
+        if ($score -gt -1000) { $scored += [pscustomobject]@{ Path=$candidate; Score=$score } }
+    }
+    $best = $scored | Sort-Object Score -Descending | Select-Object -First 1
+    if (-not $best) { Write-Fail 'No writable install location found.' }
+    Write-Info ("Selected install base: {0} (score {1})" -f $best.Path, $best.Score)
+    return $best.Path
+}
+
+function Get-InstallState([string]$base) {
+    $path = Join-Path $base 'install.json'
+    if (Test-Path $path) { return (Get-Content $path -Raw | ConvertFrom-Json) }
+    return $null
+}
+
+function Save-InstallState([string]$base, $state) {
+    $state | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 (Join-Path $base 'install.json')
+}
+
+function Get-Sha256([string]$path) {
+    if ($PSVersionTable.PSVersion.Major -ge 7) {
+        $hash = (Get-FileHash -Algorithm SHA256 $path).Hash
+    } else {
+        $hash = (Get-FileHash -Algorithm SHA256 $path).Hash
+    }
+    return $hash.ToUpperInvariant()
+}
+
+function Download-Asset($asset, [string]$cacheRoot) {
+    $cachePath = if ($cacheRoot) { Join-Path $cacheRoot $asset.Asset } else { $null }
+    if ($cachePath -and (Test-Path $cachePath)) {
+        $sha = Get-Sha256 $cachePath
+        if ($asset.Sha256 -and $sha -ne $asset.Sha256) { Remove-Item -Force $cachePath }
+    }
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N') + '-' + $asset.Asset)
+    try {
+        if ($cachePath -and (Test-Path $cachePath)) {
+            Copy-Item $cachePath $temp
+            Write-Info "Cache hit: $($asset.Asset)"
+        } else {
+            Invoke-WebRequest -UseBasicParsing -Uri ($BaseUrl + $asset.Asset) -OutFile $temp -TimeoutSec 120
+        }
+        $bytes = [IO.File]::ReadAllBytes($temp)
+        if ($bytes.Length -lt 2 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { Write-Fail "Invalid PE header: $($asset.Asset)" }
+        $sha = Get-Sha256 $temp
+        if ($asset.Sha256 -and $sha -ne $asset.Sha256) { Write-Fail "SHA256 mismatch for $($asset.Asset): $sha" }
+        if ($cacheRoot) {
+            New-Item -ItemType Directory -Force -Path $cacheRoot | Out-Null
+            Copy-Item -Force $temp (Join-Path $cacheRoot $asset.Asset)
+        }
+        return $temp
+    } catch {
+        if (Test-Path $temp) { Remove-Item -Force $temp }
+        throw
+    }
+}
+
+function Test-FileLocked([string]$path) {
+    if (-not (Test-Path $path)) { return $false }
+    try {
+        $stream = [IO.File]::Open($path, 'Open', 'ReadWrite', 'None')
+        $stream.Close()
+        return $false
+    } catch { return $true }
+}
+
+function Install-Selected([string]$base, [string]$selectedChannel) {
+    Write-Step "Installing $Product ($selectedChannel)"
+    $bin = Join-Path $base 'bin'
+    $versionDir = Join-Path $base "versions/$RuntimeName/$selectedChannel/$Version"
+    New-Item -ItemType Directory -Force -Path $bin, $versionDir | Out-Null
+    $cacheRoot = if ($NoCache) { $null } else { if ($CacheDir) { $CacheDir } else { Join-Path $base 'cache' } }
+    $state = Get-InstallState $base
+    $previous = if ($state) { $state.CurrentVersionDir } else { $null }
+    $oldFiles = @{}
+    foreach ($name in @('jvav.exe','jvavpkg.exe','enevj.exe')) {
+        $target = Join-Path $bin $name
+        if (Test-Path $target) { Copy-Item $target (Join-Path $versionDir "backup-$name") -Force; $oldFiles[$name] = $target }
+        if ((Test-Path $target) -and (Test-FileLocked $target) -and -not $Force) {
+            Write-Fail "$target is in use. Close the process or use -Force."
+        }
+    }
+    try {
+        foreach ($asset in $Assets[$selectedChannel]) {
+            if ($asset.Kind -eq 'environment-manager' -and $SkipEnevj) { continue }
+            $downloaded = Download-Asset $asset $cacheRoot
+            Copy-Item -Force $downloaded (Join-Path $versionDir $asset.Asset)
+            Copy-Item -Force $downloaded (Join-Path $bin $asset.Alias)
+            Remove-Item -Force $downloaded
+            Write-Info "Installed $($asset.Alias) from $($asset.Asset)"
+        }
+    } catch {
+        foreach ($entry in $oldFiles.GetEnumerator()) {
+            if (Test-Path (Join-Path $versionDir ("backup-" + $entry.Key))) {
+                Copy-Item -Force (Join-Path $versionDir ("backup-" + $entry.Key)) $entry.Value
+            }
+        }
+        throw
+    }
+    $newState = [ordered]@{
+        Product = $Product
+        Version = $Version
+        ReleaseTag = $ReleaseTag
+        Channel = $selectedChannel
+        InstallBase = $base
+        BinDir = $bin
+        CurrentVersionDir = $versionDir
+        PreviousVersionDir = $previous
+        PathScope = if ($NoPath) { 'none' } else { $PathScope }
+        InstalledAt = (Get-Date).ToString('o')
+    }
+    Save-InstallState $base $newState
+    Add-PathEntry $bin $PathScope
+    Write-Info "Install complete: $bin"
+}
+
+function Invoke-SelfTest([string]$base) {
+    Write-Step 'Self-test'
+    $bin = Join-Path $base 'bin'
+    $env:Path = "$bin;$($env:Path)"
+    foreach ($cmd in @(@('jvav','info'), @('jvavpkg','list'), @('enevj','--version'))) {
+        try {
+            & $cmd[0] @($cmd[1]) | Out-Host
+            Write-Info "OK: $($cmd[0]) $($cmd[1])"
+        } catch { Write-Warn2 "Self-test failed: $($cmd[0]) $($cmd[1]) - $_" }
+    }
+}
+
+function Copy-Examples([string]$base) {
+    if ($NoSamples) { return }
+    $source = Join-Path $PSScriptRoot 'examples'
+    if (-not (Test-Path $source)) { Write-Warn2 'examples/ not found; skipping samples.'; return }
+    try { Copy-Item -Recurse -Force $source (Join-Path $base 'examples'); Write-Info 'Examples installed.' }
+    catch { Write-Warn2 "Examples install failed: $_" }
+}
+
+function New-Shortcuts([string]$base) {
+    if ($NoShortcuts) { return }
+    try {
+        $start = [Environment]::GetFolderPath('StartMenu')
+        $dir = Join-Path $start 'Programs\JVAV'
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        $shell = New-Object -ComObject WScript.Shell
+        $repl = $shell.CreateShortcut((Join-Path $dir 'JVAV REPL.lnk'))
+        $repl.TargetPath = Join-Path $base 'bin\jvav.exe'
+        $repl.Save()
+        $docs = $shell.CreateShortcut((Join-Path $dir 'JVAV Documentation.lnk'))
+        $docs.TargetPath = 'https://jvav-with-u.top/help.html'
+        $docs.Save()
+        Write-Info 'Start menu shortcuts created.'
+    } catch { Write-Warn2 "Shortcut creation failed: $_" }
+}
+
+function Invoke-Rollback([string]$base) {
+    $state = Get-InstallState $base
+    if (-not $state -or -not $state.PreviousVersionDir -or -not (Test-Path $state.PreviousVersionDir)) {
+        Write-Fail 'No previous version available for rollback.'
+    }
+    $bin = Join-Path $base 'bin'
+    Get-ChildItem $state.PreviousVersionDir -Filter '*.exe' | ForEach-Object {
+        Copy-Item -Force $_.FullName (Join-Path $bin $_.Name)
+    }
+    $state.CurrentVersionDir, $state.PreviousVersionDir = $state.PreviousVersionDir, $state.CurrentVersionDir
+    Save-InstallState $base $state
+    Write-Info "Rolled back to $($state.CurrentVersionDir)"
+}
+
+function Invoke-Uninstall([string]$base) {
+    $state = Get-InstallState $base
+    if (-not $state) { Write-Warn2 "No install.json in $base; continuing with path cleanup." }
+    Write-Step "Uninstalling from $base"
+    if (-not $Force) {
+        $answer = Read-Host "Remove $base and PATH entries? [y/N]"
+        if ($answer -notmatch '^[yY]') { Write-Info 'Cancelled.'; return }
+    }
+    Remove-PathEntry (Join-Path $base 'bin')
+    $start = [Environment]::GetFolderPath('StartMenu')
+    $shortcutDir = Join-Path $start 'Programs\JVAV'
+    if (Test-Path $shortcutDir) { Remove-Item -Recurse -Force $shortcutDir }
+    if (Test-Path $base) { Remove-Item -Recurse -Force $base }
+    Write-Info "Uninstalled. Logs remain at $env:USERPROFILE\.enevj\logs"
+}
+
+function Repair-Path([string]$base) {
+    Add-PathEntry (Join-Path $base 'bin') $PathScope
+    Write-Info 'PATH repair complete. Reopen the terminal to refresh PATH.'
+}
+
+function Show-Menu {
+    Write-Host "`n$Product installer" -ForegroundColor Cyan
+    Write-Host '1) Quick install (recommended, Nuitka)'
+    Write-Host '2) Custom install'
+    Write-Host '3) Repair PATH / shortcuts'
+    Write-Host '4) Rollback'
+    Write-Host '5) Uninstall'
+    Write-Host '6) Show release information'
+    Write-Host '0) Exit'
+}
+
+$base = if ($InstallDir) { $InstallDir } else { Get-DefaultInstallBase }
+if ($Preview) { Write-Warn2 '-Preview is not available in this release; using default channel.' }
+if ($Uninstall) { Invoke-Uninstall $base; return }
+if ($RepairPath) { Repair-Path $base; return }
+if ($Rollback) { Invoke-Rollback $base; return }
+
+if (-not $Default) {
+    Show-Menu
+    $choice = Read-Host 'Choose an option'
+    switch ($choice) {
+        '1' { $Default = $true }
+        '2' {
+            $Channel = Read-Host "Channel [nuitka-stable/pyinstaller-legacy] (default: $Channel)"
+            if (-not $Channel) { $Channel = 'nuitka-stable' }
+            $custom = Read-Host "Install directory (default: $base)"
+            if ($custom) { $base = $custom }
+            $PathScope = Read-Host 'PATH scope [user/machine/none] (default: user)'
+            if (-not $PathScope) { $PathScope = 'user' }
+            $Default = $true
+        }
+        '3' { Repair-Path $base; return }
+        '4' { Invoke-Rollback $base; return }
+        '5' { Invoke-Uninstall $base; return }
+        '6' { Write-Info "$Product | $ReleaseTag | $BaseUrl"; return }
+        default { Write-Info 'Exit.'; return }
+    }
+}
+
+Install-Selected $base $Channel
+Copy-Examples $base
+New-Shortcuts $base
+if ($SelfTest) { Invoke-SelfTest $base }
+Write-Host "`nDone. Reopen PowerShell if jvav/jvavpkg/enevj are not found." -ForegroundColor Green

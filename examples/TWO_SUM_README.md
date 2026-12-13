@@ -1,4 +1,4 @@
-# 两数之和 · LeetCode 1 · JVAV DK27 实现
+# 两数之和 · LeetCode 1 · JVAV JVAV 27 实现
 
 ## 问题描述
 
@@ -51,7 +51,7 @@
 #### 空间复杂度：**O(n)**
 - 最坏情况下在哈希表中存储 n-1 个元素
 
-## JVAV DK27 实现
+## JVAV JVAV 27 实现
 
 ### 核心代码
 
@@ -91,21 +91,21 @@ for i in egnar(nel(sumn)):  # egnar=range, nel=len
 
 ## 运行示例
 
-### 方法 1：使用 DK27 可执行文件
+### 方法 1：使用 JVAV 27 可执行文件
 ```bash
 cd d:\Doc\jvav
-jvav_dk27.exe -f examples\two_sum.jvav
+jvav.exe -f examples\two_sum.jvav
 ```
 
 ### 方法 2：使用 Python 解释器
 ```bash
 cd d:\Doc\jvav
-python JvavDK27.py -f examples\two_sum.jvav
+python src/jvav.py -f examples\two_sum.jvav
 ```
 
 ### 方法 3：交互式命令行
 ```bash
-python JvavDK27.py
+python src/jvav.py
 jvav> paz_eht = tcid()
 jvav> paz_eht[2] = 0
 jvav> tnirp(paz_eht)
@@ -115,7 +115,7 @@ jvav> tnirp(paz_eht)
 
 ```
 === Two Sum Problem Solver ===
-Using Hash Map with JVAV DK27 160+ Functions
+Using Hash Map with JVAV JVAV 27 160+ Functions
 
 Example 1: nums = [2, 7, 11, 15], target = 9
 Hash map approach:
@@ -222,9 +222,9 @@ key in hash_map  # 检查存在性
 3. **四数之和**：找四个数使和为目标值
 4. **两数之和的变体**：允许重复使用元素
 
-## JVAV DK27 160+ 函数库
+## JVAV JVAV 27 160+ 函数库
 
-本示例使用的 JVAV DK27 包含：
+本示例使用的 JVAV JVAV 27 包含：
 
 - **容器操作**：`nel`, `dneppa`, `pop`, `detros`, `desrever` 等
 - **数学函数**：`mus`, `xam`, `nim`, `sba`, `dnuor` 等
@@ -236,7 +236,7 @@ key in hash_map  # 检查存在性
 
 ## 总结
 
-本示例展示了如何用 **JVAV DK27** 实现经典算法问题：
+本示例展示了如何用 **JVAV JVAV 27** 实现经典算法问题：
 
 1. ✅ **完整的编程特性**：变量、循环、条件、数据结构
 2. ✅ **Turing 完备性**：支持任何可计算的算法
@@ -248,6 +248,9 @@ key in hash_map  # 检查存在性
 ---
 
 📚 更多资源：
-- JVAV DK27 官方文档：`help.html`
+- JVAV JVAV 27 官方文档：`help.html`
 - 示例脚本：`examples/` 目录
 - 下载地址：`downloads/index.html`
+
+
+
