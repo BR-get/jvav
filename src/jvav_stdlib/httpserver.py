@@ -1,5 +1,7 @@
 """@jvav/httpserver — tiny local HTTP server with callable handlers."""
 import json
+import os
+import sys
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -66,6 +68,14 @@ def serve(host, port, handler, ready_timeout=5):
     token = {"id": str(id(httpd)), "host": host, "port": httpd.server_address[1],
              "url": f"http://{host}:{httpd.server_address[1]}/"}
     _SERVERS[token["id"]] = httpd
+    # Ensure the URL is visible even when stdout is redirected by a launcher.
+    sys.stdout.write(token["url"] + "\n")
+    sys.stdout.flush()
+    if hasattr(os, "fdopen") and hasattr(sys.stdout, "fileno"):
+        try:
+            os.fdopen(os.dup(sys.stdout.fileno()), "w", buffering=1).write(token["url"] + "\n")
+        except Exception:
+            pass
     thread = threading.Thread(target=httpd.serve_forever, daemon=False)
     thread.start()
     token["thread"] = thread

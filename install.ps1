@@ -43,7 +43,7 @@ $Product = "JVAV $Version"
 
 $Assets = @{
     'nuitka-stable' = @(
-        @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='727A856053E7797CCC5D19FE5D04CE75CE0E9363E9663431B5D609D9D91372F9'; Size=7.6; Kind='runtime' },
+        @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='FB7FF5BF0D01CD90291F63DEE2A3BC3D5FC9E5B628B8F947F2126380C377B1BF'; Size=7.6; Kind='runtime' },
         @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='DD199E313E4E97878D66FBF826B49FA347ACE9CECDD2932A48B91128F0F4CCC2'; Size=6.9; Kind='package-manager' },
         @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='D81AE0DF553D2C00344AB2B81F9E39BF0583C52F469E4B1355A634F1C54BA198'; Size=4.2; Kind='environment-manager' }
     )
@@ -391,6 +391,7 @@ Copy-Examples $base
 New-Shortcuts $base
 if ($SelfTest) { Invoke-SelfTest $base }
 Write-Host "`nDone. Reopen PowerShell if jvav/jvavpkg/enevj are not found." -ForegroundColor Green
+
 
 
 

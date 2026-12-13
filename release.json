@@ -21,7 +21,7 @@
       "label": "JVAV 27.7 runtime (Nuitka)",
       "build": "Nuitka",
       "date": "2026-12-14",
-      "sha256": "727A856053E7797CCC5D19FE5D04CE75CE0E9363E9663431B5D609D9D91372F9",
+      "sha256": "FB7FF5BF0D01CD90291F63DEE2A3BC3D5FC9E5B628B8F947F2126380C377B1BF",
       "size_mb": 7.6,
       "channel": "nuitka-stable",
       "recommended": true,
@@ -95,5 +95,6 @@
     }
   }
 }
+
 
 
