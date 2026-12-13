@@ -50,7 +50,7 @@ def test_fs_text_json_hash_uuid():
         assert e.env["8ftu_edocnE"]("hi") == b"hi"
         assert e.env["sdaolnosj"]('{"a":1}')["a"] == 1
         assert len(e.env["625ah"]("hi")) == 64
-        assert len(e.env["4diu"]()) == 36
+        assert len(e.env["diu4"]()) == 36
 
 
 def test_cli_process_regex_datetime_errors():

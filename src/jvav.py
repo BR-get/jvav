@@ -667,7 +667,7 @@ class SafeEvaluator:
         def help_func(obj=None):
             """Simple help function."""
             if obj is None:
-                return "JVAV 27.6 - Turing-complete brainwave programming language with 160+ reversed functions"
+                return "JVAV 27.7 - Turing-complete brainwave programming language with 160+ reversed functions"
             return f"Object: {obj}"
         
         extended = {
@@ -957,14 +957,14 @@ class SafeEvaluator:
             else:  # exec mode
                 if isinstance(n, (ast.Import, ast.ImportFrom)):
                     raise ValueError("Use the top-level import command: 'import <module>'")
-                if isinstance(n, ast.Attribute):
+                if isinstance(n, ast.Attribute) and not isinstance(n.value, (ast.Dict, ast.Call, ast.Name, ast.Subscript)):
                     raise ValueError("Attribute access is blocked in statements")
 
 
 def run_repl(evaluator: SafeEvaluator) -> int:
     """Run interactive REPL."""
     try:
-        print("JVAV 27.6 - Turing-Complete Brainwave Programming Language")
+        print("JVAV 27.7 - Turing-Complete Brainwave Programming Language")
         print("160+ Reversed Python Builtins | Full Recursion Support")
         print("Type 'help()' for help, 'quit' to exit")
         print("=" * 60)
@@ -1003,7 +1003,7 @@ def run_command(evaluator: SafeEvaluator, command: str) -> int:
 
 
 def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
-    """Run a file."""
+    """Run a file with top-level plugin commands supported."""
     try:
         if file_path.endswith('.jvavpkg'):
             with open(file_path, 'r', encoding='utf-8') as f:
@@ -1017,16 +1017,20 @@ def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
         # JVAV reversed keywords → Python (whole-word only: no 'file'→'elif', too common in strings)
         _KW_MAP = KW_MAP
 
+        plugin_commands = []
+        pending = []
+
         def _preprocess_lines(lines: list[str]) -> list[str]:
-            """Preprocessor - translate JVAV keywords, filter comments and blank lines."""
+            """Preprocessor - translate keywords, filter comments, extract plugin commands."""
             result: list[str] = []
 
             for line in lines:
                 stripped = line.rstrip('\n')
-                # Skip empty lines and comment lines
                 if not stripped.strip() or stripped.lstrip().startswith('#'):
                     continue
-                # Translate reversed keywords (whole-word only)
+                if re.match(r'^\s*plugin\s+(load|unload|list)\b', stripped):
+                    plugin_commands.append(stripped.strip())
+                    continue
                 for jvav_kw, py_kw in _KW_MAP:
                     stripped = re.sub(r'\b' + jvav_kw + r'\b', py_kw, stripped)
                 result.append(stripped)
@@ -1034,6 +1038,8 @@ def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
             return result
 
         lines = _preprocess_lines(raw_lines)
+        for command in plugin_commands:
+            evaluator._exec_plugin_command(command)
         evaluator.set_input_provider(lambda prompt='': '1')
 
         # Join all lines preserving indentation and execute as a single block
@@ -1073,7 +1079,7 @@ def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="JVAV 27.6 - Turing-complete brainwave programming language.")
+    parser = argparse.ArgumentParser(description="JVAV 27.7 - Turing-complete brainwave programming language.")
     parser.add_argument("-c", dest="command", help="Run a single command and exit", default=None)
     parser.add_argument("-f", "--file", dest="file_path", help="Run commands from a file and exit", default=None)
     parser.add_argument("action", nargs="?", help="Action to perform: run, info", default=None)
@@ -1084,9 +1090,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command:
         return run_command(evaluator, args.command)
     elif args.file_path:
+        evaluator.env["jvav_argv"] = list(args.target)
         return run_file(evaluator, args.file_path)
     elif args.action == "info":
-        print("JVAV 27.6 - Turing-Complete Brainwave Programming Language")
+        print("JVAV 27.7 - Turing-Complete Brainwave Programming Language")
         print("Features:")
         print("  ✓ 160+ Reversed Python Builtins")
         print("  ✓ Full Recursion Support (Turing-complete)")
