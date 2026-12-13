@@ -1,0 +1,239 @@
+name: JVAV CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_release:
+        description: 'Skip creating or updating the draft Release'
+        type: boolean
+        default: false
+      skip_install:
+        description: 'Skip installer smoke tests'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  PYTHONIOENCODING: utf-8
+  LOCAL_BUILD_DIR: ${{ github.workspace }}/local-build
+  BUILD_ARTIFACT: jvav-build-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  static-checks:
+    name: Static checks
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Run Python self-tests
+        shell: pwsh
+        run: |
+          python tests/test_repl_function.py
+          python tests/test_jvavpkg.py
+          python tests/test_enevj.py
+          python tests/test_install_script.py
+          python src/sync_release_info.py --check
+
+      - name: Run examples
+        shell: pwsh
+        run: |
+          Get-ChildItem examples -Filter *.jvav | ForEach-Object {
+            Write-Host "Running $($_.Name)"
+            python src/jvav.py -f $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Example failed: $($_.Name)" }
+          }
+
+  build:
+    name: Build local artifacts
+    runs-on: windows-latest
+    needs: static-checks
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install build tools
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install nuitka pyinstaller
+
+      - name: Build Nuitka artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:LOCAL_BUILD_DIR | Out-Null
+          python -m nuitka --onefile --assume-yes-for-downloads --no-deployment-flag=self-execution --output-dir=$env:LOCAL_BUILD_DIR --output-filename=jvav.exe src/jvav.py
+          python -m nuitka --onefile --assume-yes-for-downloads --output-dir=$env:LOCAL_BUILD_DIR --output-filename=jvavpkg.exe src/jvavpkg.py
+          python -m nuitka --onefile --assume-yes-for-downloads --output-dir=$env:LOCAL_BUILD_DIR --output-filename=enevj.exe src/enevj.py
+
+      - name: Build PyInstaller legacy artifacts
+        shell: pwsh
+        run: |
+          python -m PyInstaller --onefile --clean --noconfirm --distpath $env:LOCAL_BUILD_DIR --workpath build --specpath . --name jvav-pyinstaller src/jvav.py
+          python -m PyInstaller --onefile --clean --noconfirm --distpath $env:LOCAL_BUILD_DIR --workpath build --specpath . --name jvavpkg-pyinstaller src/jvavpkg.py
+
+      - name: Verify build integrity
+        shell: pwsh
+        run: |
+          $expected = @('jvav.exe','jvavpkg.exe','enevj.exe','jvav-pyinstaller.exe','jvavpkg-pyinstaller.exe')
+          $lines = @()
+          foreach ($name in $expected) {
+            $path = Join-Path $env:LOCAL_BUILD_DIR $name
+            if (-not (Test-Path $path)) { throw "Missing build artifact: $name" }
+            $hash = (Get-FileHash $path -Algorithm SHA256).Hash.ToUpperInvariant()
+            $lines += "$hash  $name"
+          }
+          $lines | Set-Content -Encoding UTF8 (Join-Path $env:LOCAL_BUILD_DIR 'SHA256SUMS.txt')
+          Get-Content (Join-Path $env:LOCAL_BUILD_DIR 'SHA256SUMS.txt')
+
+      - name: Check release.json consistency
+        shell: pwsh
+        run: |
+          $release = Get-Content release.json -Raw | ConvertFrom-Json
+          $sums = Get-Content (Join-Path $env:LOCAL_BUILD_DIR 'SHA256SUMS.txt') | ForEach-Object {
+            $parts = $_ -split '\s+', 2
+            [pscustomobject]@{ Hash=$parts[0]; Name=$parts[1] }
+          }
+          $mismatches = @()
+          foreach ($artifact in $release.artifacts.PSObject.Properties.Value) {
+            $sum = $sums | Where-Object Name -eq $artifact.asset | Select-Object -First 1
+            if (-not $sum) { continue }
+            if ($artifact.sha256 -and $sum.Hash -ne $artifact.sha256.ToUpperInvariant()) {
+              $mismatches += "$($artifact.asset): build=$($sum.Hash) release.json=$($artifact.sha256)"
+            }
+          }
+          if ($mismatches.Count -gt 0) {
+            $mismatches | ForEach-Object { Write-Error $_ }
+            throw "Build SHA256 does not match release.json. Build integrity passed; release consistency failed."
+          }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BUILD_ARTIFACT }}
+          path: |
+            ${{ env.LOCAL_BUILD_DIR }}/jvav.exe
+            ${{ env.LOCAL_BUILD_DIR }}/jvavpkg.exe
+            ${{ env.LOCAL_BUILD_DIR }}/enevj.exe
+            ${{ env.LOCAL_BUILD_DIR }}/jvav-pyinstaller.exe
+            ${{ env.LOCAL_BUILD_DIR }}/jvavpkg-pyinstaller.exe
+            ${{ env.LOCAL_BUILD_DIR }}/SHA256SUMS.txt
+          if-no-files-found: error
+
+  release-draft:
+    name: Create draft Release
+    runs-on: ubuntu-latest
+    needs: build
+    if: ${{ github.event.inputs.skip_release != 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.BUILD_ARTIFACT }}
+          path: local-build
+
+      - name: Create or update draft Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_TAG=$(python -c "import json; print(json.load(open('release.json', encoding='utf-8'))['release_tag'])")
+          if gh release view "$BASE_TAG" >/dev/null 2>&1; then
+            TAG="${BASE_TAG}-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          else
+            TAG="$BASE_TAG"
+          fi
+          BODY="Automated draft build from ${GITHUB_SHA}. Assets come from the build job."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" local-build/jvav.exe local-build/jvavpkg.exe local-build/enevj.exe local-build/jvav-pyinstaller.exe local-build/jvavpkg-pyinstaller.exe local-build/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" --draft --title "JVAV 27.6 CI draft" --notes "$BODY" \
+              local-build/jvav.exe local-build/jvavpkg.exe local-build/enevj.exe \
+              local-build/jvav-pyinstaller.exe local-build/jvavpkg-pyinstaller.exe \
+              local-build/SHA256SUMS.txt
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+
+  installer-smoke:
+    name: Installer smoke (local build)
+    runs-on: windows-latest
+    needs: build
+    if: ${{ github.event.inputs.skip_install != 'true' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.BUILD_ARTIFACT }}
+          path: local-build
+
+      - name: Default install and self-test
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:GITHUB_WORKSPACE 'JvavActionsInstall'
+          & "$env:GITHUB_WORKSPACE\install.ps1" -Default -InstallDir $root -NoPath -NoSamples -NoShortcuts -SelfTest -LocalAssetDir "$env:GITHUB_WORKSPACE\local-build" -SkipSha256Check
+          $bin = Join-Path $root 'bin'
+          foreach ($name in @('jvav.exe','jvavpkg.exe','enevj.exe')) {
+            if (-not (Test-Path (Join-Path $bin $name))) { throw "Missing installed command: $name" }
+          }
+          & (Join-Path $bin 'jvav.exe') info | Out-String | Write-Host
+          & (Join-Path $bin 'enevj.exe') --version | Out-String | Write-Host
+          "$bin" >> $env:GITHUB_PATH
+
+      - name: enevj lifecycle
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:GITHUB_WORKSPACE 'JvavActionsInstall'
+          $bin = Join-Path $root 'bin'
+          & "$bin\enevj.exe" create ci --force
+          & "$bin\enevj.exe" use ci
+          & "$bin\enevj.exe" list
+          & "$bin\enevj.exe" run ci -- "$bin\jvav.exe" info
+
+      - name: Rollback
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:GITHUB_WORKSPACE 'JvavActionsInstall'
+          $assets = "$env:GITHUB_WORKSPACE\local-build"
+          & "$env:GITHUB_WORKSPACE\install.ps1" -Default -InstallDir $root -NoPath -NoSamples -NoShortcuts -LocalAssetDir $assets -SkipSha256Check | Out-Null
+          & "$env:GITHUB_WORKSPACE\install.ps1" -Default -InstallDir $root -Channel pyinstaller-legacy -NoPath -NoSamples -NoShortcuts -LocalAssetDir $assets -SkipSha256Check | Out-Null
+          & "$env:GITHUB_WORKSPACE\install.ps1" -Rollback -InstallDir $root -Force | Out-Null
+          $state = Get-Content (Join-Path $root 'install.json') -Raw | ConvertFrom-Json
+          if ($state.CurrentVersionDir -notmatch 'nuitka-stable') { throw "Rollback did not return to nuitka-stable" }
+
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:GITHUB_WORKSPACE 'JvavActionsInstall'
+          & "$env:GITHUB_WORKSPACE\install.ps1" -Uninstall -InstallDir $root -Force
+          if (Test-Path $root) { throw "Install directory still exists after uninstall" }
+
+      - name: Online installer check (warning only)
+        shell: pwsh
+        run: |
+          try {
+            $text = (Invoke-WebRequest -UseBasicParsing 'https://jvav-with-u.top/install.ps1' -TimeoutSec 60).Content
+            if ($text -notmatch 'JVAV 27\.6') { Write-Warning 'Online installer version mismatch' }
+            if ($text -notmatch 'releases/download/v27\.6/') { Write-Warning 'Online installer release URL mismatch' }
+          } catch {
+            Write-Warning "Online installer check failed: $($_.Exception.Message)"
+          }
