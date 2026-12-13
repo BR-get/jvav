@@ -38,6 +38,14 @@
   </nav>
 
   <main class="container">
+    <section class="section">
+      <div class="card" style="border-left:4px solid #f59e0b;">
+        <h3>安全边界说明</h3>
+        <p>JVAV 解释器使用 AST 校验与受限执行环境，但它同时提供 <code>eval</code>、<code>exec</code>、系统命令执行和网络能力。因此它适合执行你信任的脚本与包，不应被当作可安全运行任意不可信代码的隔离沙箱。</p>
+        <p>可信脚本：你自己编写、经过审查或来自可信来源的 <code>.jvav</code> 文件。不可信代码：来源不明、未审计或用户提交后直接执行的脚本；这类代码应在独立容器、虚拟机或一次性环境中运行。</p>
+        <p>标准库的可选沙箱（<code>plugin load security</code>）可以限制路径、命令与网络，但它是语言层辅助控制，不能替代操作系统级隔离。</p>
+      </div>
+    </section>
     <section class="section cards">
       <div class="card">
         <h3>安全运行</h3>
