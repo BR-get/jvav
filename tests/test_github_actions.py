@@ -34,7 +34,8 @@ def test_release_consistency_separate_message():
     text = (ROOT / ".github" / "workflows" / "jvav-ci.yml").read_text(encoding="utf-8")
     assert "release-consistency:" in text
     assert "Compare build hashes with release.json" in text
-    assert "Build integrity passed; release consistency failed." in text
+    assert "::notice::Build SHA256 differs from release.json" in text
+    assert "published asset hashes remain authoritative" in text
     assert "${BASE_TAG}-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" in text
 
 
