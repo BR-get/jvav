@@ -14,7 +14,7 @@ def test_workflow_exists_and_manual_only():
 
 def test_workflow_jobs_are_split():
     text = (ROOT / ".github" / "workflows" / "jvav-ci.yml").read_text(encoding="utf-8")
-    for job in ["static-checks:", "build:", "release-draft:", "installer-smoke:"]:
+    for job in ["static-checks:", "build:", "release-consistency:", "release-draft:", "installer-smoke:"]:
         assert job in text, job
     assert "name: Create draft Release" in text
     assert "name: Installer smoke (local build)" in text
@@ -32,7 +32,8 @@ def test_workflow_uses_local_build_artifacts():
 
 def test_release_consistency_separate_message():
     text = (ROOT / ".github" / "workflows" / "jvav-ci.yml").read_text(encoding="utf-8")
-    assert "Check release.json consistency" in text
+    assert "release-consistency:" in text
+    assert "Compare build hashes with release.json" in text
     assert "Build integrity passed; release consistency failed." in text
     assert "${BASE_TAG}-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" in text
 

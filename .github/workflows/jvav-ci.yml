@@ -99,11 +99,38 @@ jobs:
           $lines | Set-Content -Encoding UTF8 (Join-Path $env:LOCAL_BUILD_DIR 'SHA256SUMS.txt')
           Get-Content (Join-Path $env:LOCAL_BUILD_DIR 'SHA256SUMS.txt')
 
-      - name: Check release.json consistency
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BUILD_ARTIFACT }}
+          path: |
+            ${{ env.LOCAL_BUILD_DIR }}/jvav.exe
+            ${{ env.LOCAL_BUILD_DIR }}/jvavpkg.exe
+            ${{ env.LOCAL_BUILD_DIR }}/enevj.exe
+            ${{ env.LOCAL_BUILD_DIR }}/jvav-pyinstaller.exe
+            ${{ env.LOCAL_BUILD_DIR }}/jvavpkg-pyinstaller.exe
+            ${{ env.LOCAL_BUILD_DIR }}/SHA256SUMS.txt
+          if-no-files-found: error
+
+  release-consistency:
+    name: Release JSON consistency
+    runs-on: windows-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.BUILD_ARTIFACT }}
+          path: local-build
+
+      - name: Compare build hashes with release.json
         shell: pwsh
         run: |
           $release = Get-Content release.json -Raw | ConvertFrom-Json
-          $sums = Get-Content (Join-Path $env:LOCAL_BUILD_DIR 'SHA256SUMS.txt') | ForEach-Object {
+          $sums = Get-Content (Join-Path $env:GITHUB_WORKSPACE 'local-build\SHA256SUMS.txt') | ForEach-Object {
             $parts = $_ -split '\s+', 2
             [pscustomobject]@{ Hash=$parts[0]; Name=$parts[1] }
           }
@@ -117,21 +144,8 @@ jobs:
           }
           if ($mismatches.Count -gt 0) {
             $mismatches | ForEach-Object { Write-Error $_ }
-            throw "Build SHA256 does not match release.json. Build integrity passed; release consistency failed."
+            throw "Build integrity passed; release consistency failed."
           }
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.BUILD_ARTIFACT }}
-          path: |
-            ${{ env.LOCAL_BUILD_DIR }}/jvav.exe
-            ${{ env.LOCAL_BUILD_DIR }}/jvavpkg.exe
-            ${{ env.LOCAL_BUILD_DIR }}/enevj.exe
-            ${{ env.LOCAL_BUILD_DIR }}/jvav-pyinstaller.exe
-            ${{ env.LOCAL_BUILD_DIR }}/jvavpkg-pyinstaller.exe
-            ${{ env.LOCAL_BUILD_DIR }}/SHA256SUMS.txt
-          if-no-files-found: error
 
   release-draft:
     name: Create draft Release
