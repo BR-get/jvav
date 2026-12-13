@@ -1,8 +1,8 @@
 {
   "product": "JVAV 27",
-  "version": "27.6",
-  "release_tag": "v27.6",
-  "release_date": "2026-12-13",
+  "version": "27.7",
+  "release_tag": "v27.7",
+  "release_date": "2026-12-14",
   "status": "Production Ready · Turing 完备脑波编程语言",
   "default_channel": "nuitka-stable",
   "tests": {
@@ -11,7 +11,8 @@
     "enevj": 4,
     "installer": 4,
     "github_actions": 4,
-    "total": 42
+    "stdlib": 6,
+    "total": 48
   },
   "artifacts": {
     "jvav_nuitka": {
