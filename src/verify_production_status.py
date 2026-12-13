@@ -17,7 +17,7 @@ if sys.platform == 'win32':
 ROOT = Path(__file__).resolve().parent.parent
 RELEASE = json.loads((ROOT / 'release.json').read_text(encoding='utf-8'))
 TESTS = RELEASE['tests']
-DK27 = RELEASE['artifacts']['jvav_dk27']
+DEFAULT_ARTIFACT = RELEASE['artifacts'].get('jvav_nuitka', RELEASE['artifacts']['jvav_pyinstaller'])
 RELEASE_URL = "https://github.com/BR-get/jvav/releases/tag/v6"
 
 PROJECT_STATUS = {
@@ -43,14 +43,14 @@ PROJECT_STATUS = {
     },
     "files": {
         "executable": {
-            f"Release asset: {DK27['asset']}": {
-                "size": f"{DK27['size_mb']} MB",
-                "sha256": DK27['sha256'],
+            f"Release asset: {DEFAULT_ARTIFACT['asset']}": {
+                "size": f"{DEFAULT_ARTIFACT['size_mb']} MB",
+                "sha256": DEFAULT_ARTIFACT['sha256'],
                 "status": f"✅ Published on GitHub Releases: {RELEASE_URL}",
             }
         },
         "source": {
-            "src/JvavDK27.py": "✅ Live interpreter (DK27 v6)",
+            "src/jvav.py": "✅ Live interpreter (JVAV 27.6)",
         },
         "documentation": {
             "README.md": "✅ Quick start",

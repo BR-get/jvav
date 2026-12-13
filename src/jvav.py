@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-JvavDK27.py — Turing-complete brainwave programming language with 160+ reversed Python builtins.
+jvav.py — JVAV 27.6 Turing-complete brainwave programming language with 160+ reversed Python builtins.
 
 Language features
 - Full Turing completeness: Recursion, loops, conditionals, function definitions
@@ -17,10 +17,10 @@ Language features
 - Exit: empty line or Ctrl+C/Ctrl+D
 
 CLI usage
-- Interactive REPL: python JvavDK27.py
-- Run command: python JvavDK27.py -c "tnirp('Hello')"
-- Run file: python JvavDK27.py -f script.jvav
-- Self-check: python JvavDK27.py info
+- Interactive REPL: python src/jvav.py
+- Run command: python src/jvav.py -c "tnirp('Hello')"
+- Run file: python src/jvav.py -f script.jvav
+- Self-check: python src/jvav.py info
 """
 
 import ast
@@ -630,7 +630,7 @@ class SafeEvaluator:
         def help_func(obj=None):
             """Simple help function."""
             if obj is None:
-                return "JVAV DK27 - Turing-complete brainwave programming language with 160+ reversed functions"
+                return "JVAV 27.6 - Turing-complete brainwave programming language with 160+ reversed functions"
             return f"Object: {obj}"
         
         extended = {
@@ -917,7 +917,7 @@ class SafeEvaluator:
 def run_repl(evaluator: SafeEvaluator) -> int:
     """Run interactive REPL."""
     try:
-        print("JVAV DK27 - Turing-Complete Brainwave Programming Language")
+        print("JVAV 27.6 - Turing-Complete Brainwave Programming Language")
         print("160+ Reversed Python Builtins | Full Recursion Support")
         print("Type 'help()' for help, 'quit' to exit")
         print("=" * 60)
@@ -1026,7 +1026,7 @@ def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="JVAV DK27 - Turing-complete brainwave programming language.")
+    parser = argparse.ArgumentParser(description="JVAV 27.6 - Turing-complete brainwave programming language.")
     parser.add_argument("-c", dest="command", help="Run a single command and exit", default=None)
     parser.add_argument("-f", "--file", dest="file_path", help="Run commands from a file and exit", default=None)
     parser.add_argument("action", nargs="?", help="Action to perform: run, info", default=None)
@@ -1039,7 +1039,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.file_path:
         return run_file(evaluator, args.file_path)
     elif args.action == "info":
-        print("JVAV DK27 - Turing-Complete Brainwave Programming Language")
+        print("JVAV 27.6 - Turing-Complete Brainwave Programming Language")
         print("Features:")
         print("  ✓ 160+ Reversed Python Builtins")
         print("  ✓ Full Recursion Support (Turing-complete)")

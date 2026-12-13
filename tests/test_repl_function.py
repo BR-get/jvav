@@ -1,4 +1,4 @@
-"""Minimal self-test for JVAV DK27 — REPL function scope (v5 fix).
+"""Minimal self-test for JVAV 27.6 — REPL function scope.
 
 Run: python tests/test_repl_function.py
 """
@@ -10,7 +10,7 @@ import shutil
 import tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
-from JvavDK27 import SafeEvaluator
+from jvav import SafeEvaluator
 
 
 def test_basic_reversed_fn():

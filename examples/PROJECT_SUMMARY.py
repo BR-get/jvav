@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-JVAV DK27 - 两数之和示例项目总结
+JVAV JVAV 27 - 两数之和示例项目总结
 """
 
 import sys
@@ -17,7 +17,7 @@ if sys.platform == 'win32':
 
 def main():
     print("\n" + "=" * 80)
-    print("🎓 JVAV DK27 - 两数之和算法示例项目")
+    print("🎓 JVAV JVAV 27 - 两数之和算法示例项目")
     print("=" * 80)
     
     print("\n📋 项目概览")
@@ -35,7 +35,7 @@ def main():
     
     base_path = Path("examples")
     files = [
-        ("two_sum.jvav", "JVAV DK27 实现代码（3 个测试用例）"),
+        ("two_sum.jvav", "JVAV JVAV 27 实现代码（3 个测试用例）"),
         ("TWO_SUM_README.md", "详细教程和完整说明"),
         ("guess_number.jvav", "额外示例：猜数字游戏")
     ]
@@ -102,22 +102,22 @@ def main():
     print("\n🚀 运行方法")
     print("-" * 80)
     print("""
-方式 1 - 使用 DK27 可执行文件：
+方式 1 - 使用 JVAV 27 可执行文件：
     $ cd d:\\Doc\\jvav
-    $ jvav_dk27.exe -f examples\\two_sum.jvav
+    $ jvav.exe -f examples\\two_sum.jvav
 
 方式 2 - 使用 Python 解释器：
-    $ python JvavDK27.py -f examples\\two_sum.jvav
+    $ python src/jvav.py -f examples\\two_sum.jvav
 
 方式 3 - 交互式 REPL：
-    $ python JvavDK27.py
+    $ python src/jvav.py
     jvav> paz_eht = tcid()
     jvav> paz_eht[2] = 0
     jvav> tnirp(paz_eht)
     {2: 0}
 """)
     
-    print("\n📊 JVAV DK27 160+ 函数库示例")
+    print("\n📊 JVAV JVAV 27 160+ 函数库示例")
     print("-" * 80)
     print("""
 ┌─────────────┬─────────────┬──────────────────────────────┐
@@ -153,7 +153,7 @@ def main():
     print("""
 完成本示例后，你将掌握：
 
-✓ JVAV DK27 倒序函数命名约定
+✓ JVAV JVAV 27 倒序函数命名约定
 ✓ 使用字典/哈希表解决问题
 ✓ 时间复杂度分析（O(n) vs O(n²)）
 ✓ 空间换时间的优化思想
@@ -182,7 +182,7 @@ def main():
   • test.jvav              (基础演示)
 
 JVAV 源码：
-  • JvavDK27.py            (160+ 函数库)
+  • src/jvav.py            (160+ 函数库)
   • JvavDK26.py            (扩展版本)
   • JvavDK25.py            (基础版本)
 """)
@@ -205,8 +205,11 @@ JVAV 源码：
 """)
     
     print("\n" + "=" * 80)
-    print("🎉 祝你学习愉快！Happy Coding with JVAV DK27!")
+    print("🎉 祝你学习愉快！Happy Coding with JVAV JVAV 27!")
     print("=" * 80 + "\n")
 
 if __name__ == "__main__":
     main()
+
+
+
