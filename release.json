@@ -4,9 +4,9 @@
   "release_date": "2026-08-08",
   "status": "Production Ready · Turing 完备脑波编程语言",
   "tests": {
-    "interpreter": 8,
-    "package_manager": 11,
-    "total": 19
+    "interpreter": 11,
+    "package_manager": 18,
+    "total": 29
   },
   "artifacts": {
     "jvav_dk27": {
