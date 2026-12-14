@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-jvav.py — JVAV 27.8 Turing-complete brainwave programming language with 160+ reversed Python builtins.
+jvav.py — JVAV 27.9 Turing-complete brainwave programming language with 160+ reversed Python builtins.
 
 Language features
 - Full Turing completeness: Recursion, loops, conditionals, function definitions
@@ -735,7 +735,7 @@ class SafeEvaluator:
         def help_func(obj=None):
             """Simple help function."""
             if obj is None:
-                return "JVAV 27.8 - Turing-complete brainwave programming language with 160+ reversed functions"
+                return "JVAV 27.9 - Turing-complete brainwave programming language with 160+ reversed functions"
             return f"Object: {obj}"
         
         extended = {
@@ -1041,7 +1041,7 @@ class SafeEvaluator:
 def run_repl(evaluator: SafeEvaluator) -> int:
     """Run interactive REPL."""
     try:
-        print("JVAV 27.8 - Turing-Complete Brainwave Programming Language")
+        print("JVAV 27.9 - Turing-Complete Brainwave Programming Language")
         print("160+ Reversed Python Builtins | Full Recursion Support")
         print("Type 'help()' for help, 'quit' to exit")
         print("=" * 60)
@@ -1194,8 +1194,8 @@ def run_file_json(evaluator: SafeEvaluator, file_path: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="JVAV 27.8 - Turing-complete brainwave programming language.")
-    parser.add_argument("--version", action="version", version="jvav 27.8")
+    parser = argparse.ArgumentParser(description="JVAV 27.9 - Turing-complete brainwave programming language.")
+    parser.add_argument("--version", action="version", version="jvav 27.9")
     parser.add_argument("--diagnostics", choices=["text", "json"], default="text",
                         help="Diagnostics output mode; json is for editors")
     parser.add_argument("-c", dest="command", help="Run a single command and exit", default=None)
@@ -1223,7 +1223,7 @@ def main(argv: list[str] | None = None) -> int:
             return run_file_json(evaluator, args.file_path)
         return run_file(evaluator, args.file_path)
     elif args.action == "info":
-        print("JVAV 27.8 - Turing-Complete Brainwave Programming Language")
+        print("JVAV 27.9 - Turing-Complete Brainwave Programming Language")
         print("Features:")
         print("  ✓ 160+ Reversed Python Builtins")
         print("  ✓ Full Recursion Support (Turing-complete)")

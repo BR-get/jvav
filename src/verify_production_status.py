@@ -50,7 +50,7 @@ PROJECT_STATUS = {
             }
         },
         "source": {
-            "src/jvav.py": "✅ Live interpreter (JVAV 27.8)",
+            "src/jvav.py": "✅ Live interpreter (JVAV 27.9)",
         },
         "documentation": {
             "README.md": "✅ Quick start",

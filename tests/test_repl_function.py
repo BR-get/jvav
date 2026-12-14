@@ -1,4 +1,4 @@
-"""Minimal self-test for JVAV 27.8 — REPL function scope.
+"""Minimal self-test for JVAV 27.9 — REPL function scope.
 
 Run: python tests/test_repl_function.py
 """
@@ -21,7 +21,7 @@ def test_basic_reversed_fn():
         text=True, capture_output=True,
     )
     assert version.returncode == 0, version.stderr
-    assert "jvav 27.8" in version.stdout
+    assert "jvav 27.9" in version.stdout
 
     runtime = os.path.join(os.path.dirname(__file__), '..', 'src', 'jvav.py')
     with tempfile.TemporaryDirectory() as tmp:

@@ -29,9 +29,9 @@ python src/jvavpkg.py list
 
 <!-- release-block:release -->
 <!-- release:start -->
-- 发行：JVAV 27.8
-- SHA256：`9F4AA52FA3120CBB9527B6EF856A2493184AF2E0BBFA3BD11318C5925206A0CE`
-- 下载：https://github.com/BR-get/jvav/releases/tag/v27.8
+- 发行：JVAV 27.9
+- SHA256：`8124235B9FC5667DF6A73DE7476CE236317EBBF878FDBB799B45801A0CFFC081`
+- 下载：https://github.com/BR-get/jvav/releases/tag/v27.9
 <!-- release:end -->
 
 发布事实的唯一来源是 `release.json`。修改版本、日期、测试数或产物哈希后，运行 `python src/sync_release_info.py --write`，再用 `--check` 校验喵。

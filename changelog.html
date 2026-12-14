@@ -28,9 +28,19 @@
       <div class="card">
 <!-- release-block:latest -->
 <!-- release:start -->
-        <h3>JVAV 27.8 — 2026-12-14 (最新) 🎉</h3>
+        <h3>JVAV 27.9 — 2026-12-14 (最新) 🎉</h3>
 <!-- release:end -->
 <!-- release:end -->
+        <ul style="color: var(--muted); margin-top: 8px; line-height: 1.6;">
+          <li>✨ <strong>结构化诊断</strong>：新增 <code>jvav -f &lt;file&gt; --diagnostics json</code>，stdout 只输出单个 JSON，stderr 保留日志</li>
+          <li>✨ <strong>Glyph enrichment</strong>：错误码可追加字形类比，Glyph 文件损坏不影响诊断</li>
+          <li>🐛 <strong>Ctrl+C</strong>：本地 HTTP 服务改为 daemon 线程 + 主线程等待，可干净退出</li>
+          <li>🛡️ <strong>安装器安全</strong>：拒绝盘根、系统目录、symlink/junction，回滚与失败安装清理</li>
+          <li>📈 测试覆盖：48/48 测试通过（100%）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>JVAV 27.8 — 2026-12-14</h3>
         <ul style="color: var(--muted); margin-top: 8px; line-height: 1.6;">
           <li>✨ <strong>CLI 版本与诊断</strong>：新增 <code>jvav --version</code>、<code>jvavpkg --version</code> 和 <code>enevj doctor</code></li>
           <li>✨ <strong>包管理器限流回退</strong>：<code>jvavpkg info</code> 未指定版本时读取默认分支清单；API 403 时回退 git tags</li>

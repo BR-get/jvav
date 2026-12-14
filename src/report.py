@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JVAV 27.8 发布报告生成器（数据来自 release.json）"""
+"""JVAV 27.9 发布报告生成器（数据来自 release.json）"""
 
 import io
 import json

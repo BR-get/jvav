@@ -2,11 +2,11 @@
 
 一个纯三剑客（HTML/CSS/JS）构成的现代站点，用于发布 JVAV 真实项目的下载、版本与文档信息。页面以居中横幅、充足留白和清爽排版呈现，重点强调可验证的发布链路。
 
-> **JVAV 27 现已定位为「Turing 完备脑波编程语言」**：所有 `.jvav` 脚本由运行时解释执行，提供 160+ 倒序函数库、完整控制流、递归函数支持。JVAV 27.8 完全支持 REPL 函数作用域与递归算法。
+> **JVAV 27 现已定位为「Turing 完备脑波编程语言」**：所有 `.jvav` 脚本由运行时解释执行，提供 160+ 倒序函数库、完整控制流、递归函数支持。JVAV 27.9 完全支持 REPL 函数作用域与递归算法。
 
 <!-- release-block:install_wizard -->
 <!-- release:start -->
-Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。标准库主入口：`plugin load <domain>`。发布标签：`v27.8`。
+Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。标准库主入口：`plugin load <domain>`。发布标签：`v27.9`。
 <!-- release:end -->
 
 ## 快速开始
@@ -29,12 +29,12 @@ Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。标准�
 <!-- release-block:release -->
 <!-- release:start -->
 ## 发布校验
-- 当前发行：JVAV 27.8
+- 当前发行：JVAV 27.9
 - 状态：✅ Production Ready · Turing 完备脑波编程语言
-- 解释器 SHA256：`9F4AA52FA3120CBB9527B6EF856A2493184AF2E0BBFA3BD11318C5925206A0CE`
-- 包管理器 SHA256：`A2206195C03C6ADAC7FE35B51C5891B1E5F8FD2D55B27F4E9550344F9FF7BE44`
+- 解释器 SHA256：`8124235B9FC5667DF6A73DE7476CE236317EBBF878FDBB799B45801A0CFFC081`
+- 包管理器 SHA256：`A4A27C3047BDB1F4DB6126ADA1A3CFDB3AACD2D7435DFD23EF01905E85978498`
 - 测试：11/11 解释器、19/19 包管理器、48/48 总计
-- 下载：https://github.com/BR-get/jvav/releases/tag/v27.8
+- 下载：https://github.com/BR-get/jvav/releases/tag/v27.9
 <!-- release:end -->
 
 ## 包管理器
@@ -45,7 +45,7 @@ Windows 一键安装：`irm https://jvav-with-u.top/install.ps1 | iex`。标准�
 - 支持依赖解析、版本约束、循环与冲突检测；安装到全局 `~/.jvav/packages/` 或项目 `.jvav/packages/`
 <!-- release-block:package_manager -->
 <!-- release:start -->
-- 发布资产：https://github.com/BR-get/jvav/releases/download/v27.8/（GitHub Releases），仓库不保存 exe
+- 发布资产：https://github.com/BR-get/jvav/releases/download/v27.9/（GitHub Releases），仓库不保存 exe
 <!-- release:end -->
 
 
