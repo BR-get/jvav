@@ -1,0 +1,10 @@
+jvav:
+  type: programming
+  color: "#6d5df6"
+  extensions:
+    - ".jvav"
+  tm_scope: source.jvav
+  ace_mode: text
+  codemirror_mode: jvav
+  codemirror_mime_type: text/x-jvav
+  language_id: 100001

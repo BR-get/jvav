@@ -1,0 +1,3 @@
+*.jvav linguist-language=JVAV
+*.jvav linguist-detectable=true
+*.jvav text eol=lf
