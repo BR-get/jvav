@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .spec import PackageSpec
@@ -76,10 +77,29 @@ def serve(host, port, handler, ready_timeout=5):
             os.fdopen(os.dup(sys.stdout.fileno()), "w", buffering=1).write(token["url"] + "\n")
         except Exception:
             pass
-    thread = threading.Thread(target=httpd.serve_forever, daemon=False)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     token["thread"] = thread
     return token
+
+def wait(token):
+    """Block the main thread so Ctrl+C can shut the local server down cleanly."""
+    httpd = _SERVERS.get(str(token.get("id", "")))
+    if not httpd:
+        return {"ok": False, "error": "server not found"}
+    try:
+        while True:
+            time.sleep(0.5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        try:
+            httpd.shutdown()
+            httpd.server_close()
+        except Exception:
+            pass
+        _SERVERS.pop(str(token.get("id", "")), None)
+    return {"ok": True, "stopped": True}
 
 def stop(token):
     httpd = _SERVERS.pop(str(token.get("id", "")), None)
@@ -94,8 +114,9 @@ def json_response(body, status=200, content_type="application/json; charset=utf-
 
 _REVERSED = {
     "evres_ptth": serve,
+    "tiaw": wait,
     "pot_evres": stop,
     "esnopser_nosj": json_response,
 }
-_ALIASES = {"serve": serve, "stop": stop, "json_response": json_response}
+_ALIASES = {"serve": serve, "wait": wait, "stop": stop, "json_response": json_response}
 SPEC = PackageSpec("@jvav/httpserver", 1, _REVERSED, _ALIASES, ["network"], "help-stdlib.html#httpserver")
