@@ -1080,6 +1080,7 @@ def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="JVAV 27.7 - Turing-complete brainwave programming language.")
+    parser.add_argument("--version", action="version", version="jvav 27.7")
     parser.add_argument("-c", dest="command", help="Run a single command and exit", default=None)
     parser.add_argument("-f", "--file", dest="file_path", help="Run commands from a file and exit", default=None)
     parser.add_argument("action", nargs="?", help="Action to perform: run, info", default=None)

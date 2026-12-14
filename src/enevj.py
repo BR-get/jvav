@@ -87,6 +87,19 @@ def runtime_bin(runtime: str) -> Path:
     return path
 
 
+def runtime_status(runtime: str) -> str:
+    try:
+        path = runtime_dir(runtime)
+    except SystemExit:
+        return "invalid"
+    bin_dir = path / "bin"
+    if not bin_dir.is_dir():
+        return "missing"
+    if any(p.is_file() for p in bin_dir.iterdir()):
+        return "installed"
+    return "missing"
+
+
 def cmd_create(args) -> None:
     ensure_home()
     if not valid_name(args.env):
@@ -107,7 +120,37 @@ def cmd_list(_args) -> None:
     for name in items:
         marker = "*" if name == current else " "
         data = read_env(name)
-        print(f"{marker} {name:16} {data.get('runtime', '?')}")
+        runtime = data.get("runtime", "?")
+        print(f"{marker} {name:16} {runtime:38} {runtime_status(runtime)}")
+
+
+def cmd_doctor(args) -> int:
+    ensure_home()
+    items = sorted(p.parent.name for p in ENVS_DIR.glob("*/env.json"))
+    if not items:
+        print("No environments.")
+        return 0
+    issues = 0
+    for name in items:
+        data = read_env(name)
+        runtime = data.get("runtime", "?")
+        status = runtime_status(runtime)
+        if status == "installed":
+            print(f"[ok] {name}: {runtime}")
+            continue
+        issues += 1
+        print(f"[issue] {name}: {runtime} is {status}")
+        if args.fix:
+            if runtime_status(DEFAULT_RUNTIME) == "installed":
+                data["runtime"] = DEFAULT_RUNTIME
+                save_json(env_path(name), data)
+                print(f"[fix] {name} -> {DEFAULT_RUNTIME}")
+            else:
+                print(f"[next] install {DEFAULT_RUNTIME}, then rerun: enevj doctor --fix")
+    if issues and not args.fix:
+        print("[next] run: enevj doctor --fix")
+        return 1
+    return 0
 
 
 def cmd_current(_args) -> None:
@@ -153,12 +196,22 @@ def cmd_run(args) -> None:
     runtime = resolve_runtime_for_env(args.env)
     if not args.command:
         raise SystemExit("[enevj] run requires -- <command...>")
+    status = runtime_status(runtime)
+    if status != "installed":
+        raise SystemExit(
+            f"[enevj] runtime is {status}: {runtime}. "
+            f"next: install it with install.ps1 or run 'enevj doctor --fix'"
+        )
     env = os.environ.copy()
     env["PATH"] = str(runtime_bin(runtime)) + os.pathsep + env.get("PATH", "")
     env["ENEVJ_RUNTIME"] = runtime
     if args.env:
         env["ENEVJ_ENV"] = args.env
-    raise SystemExit(subprocess.run(args.command, env=env).returncode)
+    command = list(args.command)
+    resolved = shutil.which(command[0], path=env["PATH"])
+    if resolved:
+        command[0] = resolved
+    raise SystemExit(subprocess.run(command, env=env).returncode)
 
 
 def cmd_exec(args) -> None:
@@ -304,6 +357,9 @@ def build_parser():
 
     sub.add_parser("list").set_defaults(func=cmd_list)
     sub.add_parser("current").set_defaults(func=cmd_current)
+    p_doctor = sub.add_parser("doctor")
+    p_doctor.add_argument("--fix", action="store_true")
+    p_doctor.set_defaults(func=cmd_doctor)
 
     p = sub.add_parser("use")
     p.add_argument("env")
@@ -355,12 +411,9 @@ def build_parser():
 def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if hasattr(args, "command") and args.command == "run" and args.command and args.command[0] == "--":
+    if hasattr(args, "command") and isinstance(args.command, list) and args.command and args.command[0] == "--":
         args.command = args.command[1:]
-    if hasattr(args, "command") and args.command == "exec" and args.command and args.command[0] == "--":
-        args.command = args.command[1:]
-    args.func(args)
-    return 0
+    return args.func(args) or 0
 
 
 if __name__ == "__main__":

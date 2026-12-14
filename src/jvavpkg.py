@@ -36,13 +36,17 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import urllib.error
 import urllib.request
+import warnings
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+warnings.filterwarnings("ignore", message="Bad certificate in Windows certificate store.*")
 
 if sys.platform == 'win32':
     if sys.stdout.encoding != 'utf-8':
@@ -50,6 +54,7 @@ if sys.platform == 'win32':
     if sys.stderr.encoding != 'utf-8':
         sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
+__version__ = "27.7"
 API_BASE = "https://api.github.com"
 RAW_BASE = "https://raw.githubusercontent.com"
 MANIFEST_FILE = "jvavpkg.json"
@@ -135,8 +140,32 @@ class GitHubClient:
 
     def get_tags(self, owner: str, repo: str) -> List[str]:
         url = f"{API_BASE}/repos/{owner}/{repo}/tags?per_page=100&page=1"
-        data = self.get_json(url)
-        return [t["name"] for t in data]
+        try:
+            data = self.get_json(url)
+            return [t["name"] for t in data]
+        except JVAVPkgError as exc:
+            if "403" not in str(exc):
+                raise
+            # Git tags avoid the anonymous REST limit and match jvavpkg's tag model.
+            try:
+                proc = subprocess.run(
+                    ["git", "ls-remote", "--tags", "--refs",
+                     f"https://github.com/{owner}/{repo}.git"],
+                    capture_output=True, text=True, timeout=30,
+                )
+                if proc.returncode == 0:
+                    tags = [
+                        line.split("refs/tags/", 1)[1]
+                        for line in proc.stdout.splitlines()
+                        if "refs/tags/" in line
+                    ]
+                    if tags:
+                        return tags
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+            raise JVAVPkgError(
+                f"{exc} Install git for tag fallback or set GITHUB_TOKEN to raise the API limit."
+            )
 
     def get_raw(self, owner: str, repo: str, ref: str, path: str) -> bytes:
         return self._request(f"{RAW_BASE}/{owner}/{repo}/{ref}/{path}")
@@ -438,8 +467,16 @@ class PackageManager:
     def cmd_info(self, name: str, version: str = "latest") -> None:
         repo = self.resolve_repo(name)
         owner, repo_name = repo.split("/", 1)
-        ref = self.pick_version(owner, repo_name, version)
-        manifest = self.cache.get_manifest(owner, repo_name, ref)
+        if not version or version.lower() == "latest":
+            try:
+                ref = "main"
+                manifest = self.cache.get_manifest(owner, repo_name, ref)
+            except JVAVPkgError:
+                ref = self.pick_version(owner, repo_name, version)
+                manifest = self.cache.get_manifest(owner, repo_name, ref)
+        else:
+            ref = self.pick_version(owner, repo_name, version)
+            manifest = self.cache.get_manifest(owner, repo_name, ref)
         links = self.cache.get_links(owner, repo_name, ref)
 
         print(f"name        : {manifest.get('name', repo_name)}")
@@ -690,6 +727,7 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="JVAV package manager")
+    parser.add_argument("--version", action="version", version=f"jvavpkg {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     p_info = sub.add_parser("info", help="show package info")
     p_info.add_argument("name")

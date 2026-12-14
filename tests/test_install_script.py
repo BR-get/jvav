@@ -50,6 +50,9 @@ def test_docs_install_command():
     assert "jvav_JVAV26.exe" not in downloads
     assert "jvav_dk26.exe" in archive
     assert "jvav_JVAV26.exe" not in archive
+    assert "releases/download/v27.7/jvavpkg.exe" in downloads
+    assert "releases/download/v27.7/jvavpkg-pyinstaller.exe" in downloads
+    assert "releases/download/v6/jvavpkg" not in downloads
 
 
 def test_source_layout():

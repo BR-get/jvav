@@ -46,7 +46,8 @@
           <li>下载 <code>jvavpkg.exe</code>（下载页）或使用 <code>python src/jvavpkg.py</code>。</li>
           <li>安装一个包：<code>jvavpkg install BR-get/two_sum</code></li>
           <li>查看已装包：<code>jvavpkg list</code></li>
-          <li>查看包信息：<code>jvavpkg info BR-get/two_sum</code></li>
+          <li>查看包信息：<code>jvavpkg info BR-get/two_sum</code>（未指定版本时读取默认分支清单，避免匿名 API 限流）</li>
+          <li>查看版本：<code>jvavpkg --version</code></li>
           <li>在解释器里加载包：<code>jvav.exe</code> → <code>plugin load two_sum</code>（library/plugin 包自动被发现）</li>
         </ol>
         <p class="meta">所有命令都以 <code>owner/repo</code> 或已注册的短名称引用包。匿名使用 GitHub API 限流 60 次/时，设置 <code>GITHUB_TOKEN</code> 提升至 5000 次/时。</p>

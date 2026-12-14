@@ -56,6 +56,9 @@ def test_runtime_registration_and_directories():
         path = enevj.runtime_dir(runtime)
         assert path.parts[-3:] == ("jvav27-27.7", "nuitka-stable", "27.7")
         assert (path / "bin").is_dir()
+        assert enevj.runtime_status(runtime) == "missing"
+        (path / "bin" / "jvav.exe").write_text("stub", encoding="utf-8")
+        assert enevj.runtime_status(runtime) == "installed"
     finally:
         (enevj.HOME_DIR, enevj.ENVS_DIR, enevj.RUNTIMES_DIR,
          enevj.CACHE_DIR, enevj.LOG_DIR) = old_dirs

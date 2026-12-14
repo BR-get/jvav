@@ -7,6 +7,7 @@ import sys
 import os
 import json
 import shutil
+import subprocess
 import tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
@@ -15,6 +16,12 @@ from jvav import SafeEvaluator
 
 def test_basic_reversed_fn():
     """160+ reversed builtins should work."""
+    version = subprocess.run(
+        [sys.executable, os.path.join(os.path.dirname(__file__), '..', 'src', 'jvav.py'), '--version'],
+        text=True, capture_output=True,
+    )
+    assert version.returncode == 0, version.stderr
+    assert "jvav 27.7" in version.stdout
     e = SafeEvaluator()
     assert e.eval_line('tnirp("hello")') is None  # print returns None
 

@@ -7,6 +7,7 @@ Uses a fake GitHub client serving from an in-memory repo tree, so no network nee
 import sys
 import os
 import json
+import subprocess
 import tempfile
 import shutil
 import hashlib
@@ -139,6 +140,12 @@ def make_two_sum_repo():
 # ---------------------------------------------------------------------------
 
 def test_version_tuple_and_satisfies():
+    version = subprocess.run(
+        [sys.executable, jvavpkg.__file__, "--version"],
+        text=True, capture_output=True,
+    )
+    assert version.returncode == 0, version.stderr
+    assert "jvavpkg 27.7" in version.stdout
     assert _version_tuple("v1.2.3") == (1, 2, 3)
     assert _version_tuple("1.10.0") > _version_tuple("1.9.9")
     assert _version_tuple("v2") == (2, 0, 0)
