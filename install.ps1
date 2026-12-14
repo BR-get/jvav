@@ -45,12 +45,12 @@ $Assets = @{
     'nuitka-stable' = @(
         @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='9F4AA52FA3120CBB9527B6EF856A2493184AF2E0BBFA3BD11318C5925206A0CE'; Size=7.6; Kind='runtime' },
         @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='A2206195C03C6ADAC7FE35B51C5891B1E5F8FD2D55B27F4E9550344F9FF7BE44'; Size=6.9; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='53F1F19BBE60963DB986E8D9A23A3E5A4E03857CAF4C48C9B1684E18DED074A3'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='650CA258FA81CBC4E5CA9FAE4FAC195C2AB8A5D7812693670BEF8A11439FA916'; Size=4.2; Kind='environment-manager' }
     )
     'pyinstaller-legacy' = @(
         @{ Asset='jvav-pyinstaller.exe'; Alias='jvav.exe'; Sha256='7B34628743A3975C84513DA149CE8B98B30FC3F0DB36E78206F542965E5B41F3'; Size=10.0; Kind='runtime' },
         @{ Asset='jvavpkg-pyinstaller.exe'; Alias='jvavpkg.exe'; Sha256='26CFE5FBF317D759EE549835522F5B0A27ED118E70B535F5928F0CF20CE49612'; Size=9.1; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='53F1F19BBE60963DB986E8D9A23A3E5A4E03857CAF4C48C9B1684E18DED074A3'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='650CA258FA81CBC4E5CA9FAE4FAC195C2AB8A5D7812693670BEF8A11439FA916'; Size=4.2; Kind='environment-manager' }
     )
 }
 

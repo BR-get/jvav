@@ -45,7 +45,7 @@
       "label": "JVAV environment manager",
       "build": "Nuitka",
       "date": "2026-12-14",
-      "sha256": "53F1F19BBE60963DB986E8D9A23A3E5A4E03857CAF4C48C9B1684E18DED074A3",
+      "sha256": "650CA258FA81CBC4E5CA9FAE4FAC195C2AB8A5D7812693670BEF8A11439FA916",
       "size_mb": 4.2,
       "channel": "nuitka-stable",
       "recommended": true,

@@ -198,9 +198,9 @@ def cmd_run(args) -> None:
         raise SystemExit("[enevj] run requires -- <command...>")
     status = runtime_status(runtime)
     if status != "installed":
-        raise SystemExit(
-            f"[enevj] runtime is {status}: {runtime}. "
-            f"next: install it with install.ps1 or run 'enevj doctor --fix'"
+        print(
+            f"[enevj] warning: runtime is {status}: {runtime}; using current PATH",
+            file=sys.stderr,
         )
     env = os.environ.copy()
     env["PATH"] = str(runtime_bin(runtime)) + os.pathsep + env.get("PATH", "")
