@@ -22,6 +22,39 @@ def test_basic_reversed_fn():
     )
     assert version.returncode == 0, version.stderr
     assert "jvav 27.8" in version.stdout
+
+    runtime = os.path.join(os.path.dirname(__file__), '..', 'src', 'jvav.py')
+    with tempfile.TemporaryDirectory() as tmp:
+        missing = os.path.join(tmp, 'missing.jvav')
+        proc = subprocess.run(
+            [sys.executable, runtime, '--diagnostics', 'json', '-f', missing],
+            text=True, capture_output=True,
+        )
+        assert proc.returncode == 1
+        assert json.loads(proc.stdout)['error']['code'] == 'E_FILE_NOT_FOUND'
+
+        bad = os.path.join(tmp, 'bad.jvav')
+        with open(bad, 'w', encoding='utf-8') as f:
+            f.write('tnirp("x"')
+        proc = subprocess.run(
+            [sys.executable, runtime, '-f', bad, '--diagnostics', 'json'],
+            text=True, capture_output=True,
+        )
+        assert proc.returncode == 1
+        assert json.loads(proc.stdout)['error']['code'] == 'E_SYNTAX'
+        assert proc.stdout.count('\n') == 1
+
+        ok = os.path.join(tmp, 'ok.jvav')
+        with open(ok, 'w', encoding='utf-8') as f:
+            f.write('tnirp("hello")')
+        proc = subprocess.run(
+            [sys.executable, runtime, '-f', ok, '--diagnostics', 'json'],
+            text=True, capture_output=True,
+        )
+        assert proc.returncode == 0
+        assert json.loads(proc.stdout) == {'ok': True}
+        assert 'hello' in proc.stderr
+
     e = SafeEvaluator()
     assert e.eval_line('tnirp("hello")') is None  # print returns None
 

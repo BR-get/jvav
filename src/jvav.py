@@ -27,6 +27,7 @@ import ast
 import sys
 import os
 import io
+import contextlib
 
 # Fix Windows console encoding (UTF-8 support)
 if sys.platform == 'win32':
@@ -59,6 +60,13 @@ from typing import Any, Dict, List, Optional, Callable, Union
 from pathlib import Path
 from datetime import datetime, date, timedelta
 
+if sys.platform == "win32":
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+
 try:
     from src.jvav_stdlib.registry import REGISTRY as _STDLIB_REGISTRY, resolve_name as _resolve_stdlib_name
 except ImportError:
@@ -77,6 +85,66 @@ KW_MAP = [
     ('ton', 'not'),
     ('nruter', 'return'),
 ]
+
+_GLYPH_FALLBACK = {
+    "E_SYNTAX": {"char": "典", "category": "compile", "analogy": "像搬出固定条款逐条审查，语法在解析阶段当场被判不合规。"},
+    "E_FILE_NOT_FOUND": {"char": "寄", "category": "runtime", "analogy": "像进程找不到入口，当场退场。"},
+    "E_UNKNOWN_FUNCTION": {"char": "唐", "category": "runtime", "analogy": "像运行时遇到一个没有定义来源的名字。"},
+    "E_AST_FORBIDDEN": {"char": "典", "category": "compile", "analogy": "像典章逐条审查，危险语法在进入执行前被拦下。"},
+    "E_PLUGIN_LOAD": {"char": "串", "category": "interpreter", "analogy": "像插件串错了接口，加载器读不出有效结构。"},
+    "E_PLUGIN_DEP": {"char": "麻", "category": "runtime", "analogy": "像依赖关系缠成一团，加载器无法继续。"},
+    "E_RUNTIME": {"char": "急", "category": "runtime", "analogy": "像运行时突然遇到无法继续的状态，被迫停下。"},
+    "E_IO": {"char": "寄", "category": "runtime", "analogy": "像输入输出通道断开，进程无法继续。"},
+}
+
+def _glyph_map() -> Dict[str, Any]:
+    path = Path(__file__).with_name("jvav_errors.json")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except (OSError, json.JSONDecodeError):
+        pass
+    return {}
+
+
+class JVAVDiagnostic(Exception):
+    """Stable diagnostic payload; glyph enrichment is optional."""
+
+    def __init__(self, code: str, message: str, file: str = "", line: int = 0,
+                 column: int = 0, severity: str = "error"):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.file = file
+        self.line = line
+        self.column = column
+        self.severity = severity
+
+    def as_dict(self) -> Dict[str, Any]:
+        error = {
+            "code": self.code,
+            "severity": self.severity,
+            "message": self.message,
+            "file": self.file,
+            "line": self.line,
+            "column": self.column,
+            "language": "jvav",
+        }
+        glyphs = _glyph_map()
+        glyph = glyphs.get(self.code) or _GLYPH_FALLBACK.get(self.code)
+        if isinstance(glyph, dict):
+            error["glyph"] = glyph
+        return {"ok": False, "error": error}
+
+
+class JVAVValidationError(ValueError):
+    def __init__(self, message: str, code: str = "E_AST_FORBIDDEN",
+                 line: int = 0, column: int = 0):
+        super().__init__(message)
+        self.code = code
+        self.line = line
+        self.column = column
 
 
 def _preprocess_lines(lines: list[str]) -> list[str]:
@@ -937,28 +1005,37 @@ class SafeEvaluator:
 
         for n in ast.walk(node):
             if isinstance(n, ast.Lambda):
-                raise ValueError("Forbidden syntax: Lambda")
+                raise JVAVValidationError("Forbidden syntax: Lambda", "E_AST_FORBIDDEN",
+                                          n.lineno, n.col_offset + 1)
 
             if isinstance(n, ast.Name) and n.id.startswith("__"):
-                raise ValueError("Access to dunder names is blocked")
+                raise JVAVValidationError("Access to dunder names is blocked", "E_AST_FORBIDDEN",
+                                          n.lineno, n.col_offset + 1)
 
             if mode == 'eval':
                 if isinstance(n, ast.Attribute):
-                    raise ValueError("Attribute access is blocked in expressions")
+                    raise JVAVValidationError("Attribute access is blocked in expressions",
+                                              "E_AST_FORBIDDEN", n.lineno, n.col_offset + 1)
                 if isinstance(n, (ast.Import, ast.ImportFrom)):
-                    raise ValueError("Import statements are not allowed in expressions")
+                    raise JVAVValidationError("Import statements are not allowed in expressions",
+                                              "E_AST_FORBIDDEN", n.lineno, n.col_offset + 1)
                 if isinstance(n, ast.Call):
                     if isinstance(n.func, ast.Name):
                         if n.func.id not in self.env:
-                            raise ValueError(f"Unknown function: {n.func.id}")
+                            raise JVAVValidationError(f"Unknown function: {n.func.id}",
+                                                      "E_UNKNOWN_FUNCTION",
+                                                      n.lineno, n.col_offset + 1)
                     else:
-                        raise ValueError("Only simple function names are allowed in calls")
+                        raise JVAVValidationError("Only simple function names are allowed in calls",
+                                                  "E_AST_FORBIDDEN", n.lineno, n.col_offset + 1)
 
             else:  # exec mode
                 if isinstance(n, (ast.Import, ast.ImportFrom)):
-                    raise ValueError("Use the top-level import command: 'import <module>'")
+                    raise JVAVValidationError("Use the top-level import command: 'import <module>'",
+                                              "E_AST_FORBIDDEN", n.lineno, n.col_offset + 1)
                 if isinstance(n, ast.Attribute) and not isinstance(n.value, (ast.Dict, ast.Call, ast.Name, ast.Subscript)):
-                    raise ValueError("Attribute access is blocked in statements")
+                    raise JVAVValidationError("Attribute access is blocked in statements",
+                                              "E_AST_FORBIDDEN", n.lineno, n.col_offset + 1)
 
 
 def run_repl(evaluator: SafeEvaluator) -> int:
@@ -1002,7 +1079,7 @@ def run_command(evaluator: SafeEvaluator, command: str) -> int:
         return 1
 
 
-def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
+def run_file(evaluator: SafeEvaluator, file_path: str, diagnostics: bool = False) -> int:
     """Run a file with top-level plugin commands supported."""
     try:
         if file_path.endswith('.jvavpkg'):
@@ -1065,33 +1142,85 @@ def run_file(evaluator: SafeEvaluator, file_path: str) -> int:
                     evaluator.env[key] = value
             return 0
         except SyntaxError as e:
+            if diagnostics:
+                raise JVAVDiagnostic("E_SYNTAX", f"Syntax error: {e.msg}",
+                                     file_path, e.lineno or 0, e.offset or 0)
             print(f"[error] Syntax error: {e.msg} on line {e.lineno}")
             return 1
+        except JVAVValidationError as e:
+            if diagnostics:
+                raise JVAVDiagnostic(e.code, str(e), file_path, e.line, e.column)
+            print(f"[error] {e}")
+            return 1
         except Exception as exc:
+            if diagnostics:
+                raise JVAVDiagnostic("E_RUNTIME", str(exc), file_path)
             print(f"[error] {exc}")
             return 1
+    except JVAVDiagnostic:
+        raise
     except FileNotFoundError:
+        if diagnostics:
+            raise JVAVDiagnostic("E_FILE_NOT_FOUND", f"File not found: {file_path}",
+                                 file_path, 1, 1)
         print(f"[error] File not found: {file_path}")
         return 1
     except Exception as exc:
+        if diagnostics:
+            raise JVAVDiagnostic("E_IO", str(exc), file_path)
         print(f"[error] {exc}")
+        return 1
+
+
+def run_file_json(evaluator: SafeEvaluator, file_path: str) -> int:
+    """Strict diagnostics mode: stdout gets one JSON object, all logs go to stderr."""
+    real_stdout = sys.stdout
+    try:
+        with contextlib.redirect_stdout(sys.stderr):
+            run_file(evaluator, file_path, diagnostics=True)
+        payload = {"ok": True}
+        real_stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
+        real_stdout.flush()
+        return 0
+    except JVAVDiagnostic as diag:
+        real_stdout.write(json.dumps(diag.as_dict(), ensure_ascii=False) + "\n")
+        real_stdout.flush()
+        return 1
+    except Exception as exc:
+        diag = JVAVDiagnostic("E_RUNTIME", str(exc), file_path)
+        real_stdout.write(json.dumps(diag.as_dict(), ensure_ascii=False) + "\n")
+        real_stdout.flush()
         return 1
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="JVAV 27.8 - Turing-complete brainwave programming language.")
     parser.add_argument("--version", action="version", version="jvav 27.8")
+    parser.add_argument("--diagnostics", choices=["text", "json"], default="text",
+                        help="Diagnostics output mode; json is for editors")
     parser.add_argument("-c", dest="command", help="Run a single command and exit", default=None)
     parser.add_argument("-f", "--file", dest="file_path", help="Run commands from a file and exit", default=None)
     parser.add_argument("action", nargs="?", help="Action to perform: run, info", default=None)
     parser.add_argument("target", nargs="*", help="Target for action", default=[])
     args = parser.parse_args(argv)
 
+    if args.diagnostics == "json" and not args.file_path:
+        diag = JVAVDiagnostic(
+            "E_IO",
+            "-f <file> is required when --diagnostics json is used",
+            "", 1, 1,
+        )
+        sys.stdout.write(json.dumps(diag.as_dict(), ensure_ascii=False) + "\n")
+        sys.stdout.flush()
+        return 2
+
     evaluator = SafeEvaluator()
     if args.command:
         return run_command(evaluator, args.command)
     elif args.file_path:
         evaluator.env["jvav_argv"] = ([args.action] if args.action else []) + list(args.target)
+        if args.diagnostics == "json":
+            return run_file_json(evaluator, args.file_path)
         return run_file(evaluator, args.file_path)
     elif args.action == "info":
         print("JVAV 27.8 - Turing-Complete Brainwave Programming Language")

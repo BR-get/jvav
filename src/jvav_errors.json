@@ -1,0 +1,50 @@
+{
+  "E_SYNTAX": {
+    "char": "典",
+    "category": "compile",
+    "analogy": "像搬出固定条款逐条审查，语法在解析阶段当场被判不合规。",
+    "example": "tnirp(\"hello\""
+  },
+  "E_FILE_NOT_FOUND": {
+    "char": "寄",
+    "category": "runtime",
+    "analogy": "像进程找不到入口，当场退场。",
+    "example": "jvav -f missing.jvav"
+  },
+  "E_UNKNOWN_FUNCTION": {
+    "char": "唐",
+    "category": "runtime",
+    "analogy": "像运行时遇到一个没有定义来源的名字。",
+    "example": "tnirp(tang)"
+  },
+  "E_AST_FORBIDDEN": {
+    "char": "典",
+    "category": "compile",
+    "analogy": "像典章逐条审查，危险语法在进入执行前被拦下。",
+    "example": "lambda x: x"
+  },
+  "E_PLUGIN_LOAD": {
+    "char": "串",
+    "category": "interpreter",
+    "analogy": "像插件串错了接口，加载器读不出有效结构。",
+    "example": "plugin load not-a-plugin"
+  },
+  "E_PLUGIN_DEP": {
+    "char": "麻",
+    "category": "runtime",
+    "analogy": "像依赖关系缠成一团，加载器无法继续。",
+    "example": "plugin load app"
+  },
+  "E_RUNTIME": {
+    "char": "急",
+    "category": "runtime",
+    "analogy": "像运行时突然遇到无法继续的状态，被迫停下。",
+    "example": "1 / 0"
+  },
+  "E_IO": {
+    "char": "寄",
+    "category": "runtime",
+    "analogy": "像输入输出通道断开，进程无法继续。",
+    "example": "jvav --diagnostics json"
+  }
+}

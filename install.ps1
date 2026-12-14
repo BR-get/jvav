@@ -38,8 +38,13 @@ param(
 $ErrorActionPreference = 'Stop'
 $ReleaseTag = 'v27.8'
 $BaseUrl = 'https://github.com/BR-get/jvav/releases/download/v27.8/'
-$RuntimeName = 'jvav27'
+$RuntimeName = ($Runtime -split '-')[0]
 $Product = "JVAV $Version"
+if ($Version -ne '27.8') {
+    throw "-Version $Version is not supported by this installer build; expected 27.8."
+}
+if ($Samples) { $NoSamples = $false }
+if ($Shortcuts) { $NoShortcuts = $false }
 
 $Assets = @{
     'nuitka-stable' = @(
@@ -78,7 +83,7 @@ function Get-PathEntries([string]$target) {
 }
 
 function Add-PathEntry([string]$dir, [string]$scope) {
-    if ($scope -eq 'none' -or $NoPath) { return }
+    if ($scope -eq 'none' -or $NoPath) { return 'none' }
     if ($scope -eq 'machine' -and -not (Get-IsAdmin)) {
         Write-Warn2 'Machine PATH requires administrator; using user PATH.'
         $scope = 'user'
@@ -94,6 +99,7 @@ function Add-PathEntry([string]$dir, [string]$scope) {
         Write-Info "PATH already configured: $dir"
     }
     $env:Path = "$dir;$($env:Path)"
+    return $scope
 }
 
 function Remove-PathEntry([string]$dir) {
@@ -140,6 +146,9 @@ function Get-DefaultInstallBase {
     $candidates = @()
     $envEntry = @(Get-PathEntries 'user') + @(Get-PathEntries 'machine') + @(Get-PathEntries 'process') |
         Where-Object { $_ -match 'jvav' } | Select-Object -First 1
+    if ($envEntry -and $envEntry -match '(?i)\\bin\\?$') {
+        $envEntry = Split-Path -Parent $envEntry.TrimEnd('\')
+    }
     if ($envEntry) { $candidates += $envEntry }
     $candidates += 'D:\jvav'
     foreach ($drive in (Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3")) {
@@ -158,14 +167,59 @@ function Get-DefaultInstallBase {
     return $best.Path
 }
 
+function Assert-SafeInstallBase([string]$base) {
+    if ([string]::IsNullOrWhiteSpace($base)) { Write-Fail 'Install base is empty.' }
+    $full = [IO.Path]::GetFullPath($base).TrimEnd('\','/')
+    $root = [IO.Path]::GetPathRoot($full).TrimEnd('\','/')
+    if ($full -eq $root) { Write-Fail "Refusing drive root as install base: $base" }
+
+    $denied = @(
+        $env:SystemRoot,
+        $env:USERPROFILE,
+        $env:LOCALAPPDATA,
+        $env:APPDATA,
+        ${env:ProgramFiles},
+        ${env:ProgramFiles(x86)}
+    ) | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFullPath($_).TrimEnd('\','/') }
+    foreach ($blocked in $denied) {
+        if ($full -eq $blocked -or $full.StartsWith($blocked + '\', [StringComparison]::OrdinalIgnoreCase)) {
+            Write-Fail "Refusing protected install base: $base"
+        }
+    }
+
+    $current = $full
+    while ($current) {
+        if (Test-Path -LiteralPath $current) {
+            $item = Get-Item -LiteralPath $current -Force
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                Write-Fail "Refusing install base through symlink/junction: $current"
+            }
+            try {
+                $target = [IO.DirectoryInfo]::new($current).ResolveLinkTarget($true)
+                if ($target) { Write-Fail "Refusing install base through link target: $current" }
+            } catch {}
+        }
+        $parent = Split-Path -Parent $current
+        if (-not $parent -or $parent -eq $current) { break }
+        $current = $parent
+    }
+    return $full
+}
+
 function Get-InstallState([string]$base) {
     $path = Join-Path $base 'install.json'
-    if (Test-Path $path) { return (Get-Content $path -Raw | ConvertFrom-Json) }
-    return $null
+    if (-not (Test-Path $path)) { return $null }
+    try {
+        return (Get-Content $path -Raw | ConvertFrom-Json)
+    } catch {
+        Write-Warn2 "install.json is unreadable; treating it as absent: $_"
+        return $null
+    }
 }
 
 function Save-InstallState([string]$base, $state) {
-    $state | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 (Join-Path $base 'install.json')
+    $json = $state | ConvertTo-Json -Depth 6
+    [IO.File]::WriteAllText((Join-Path $base 'install.json'), $json, [Text.UTF8Encoding]::new($false))
 }
 
 function Get-Sha256([string]$path) {
@@ -226,6 +280,7 @@ function Test-FileLocked([string]$path) {
 }
 
 function Install-Selected([string]$base, [string]$selectedChannel) {
+    $base = Assert-SafeInstallBase $base
     Write-Step "Installing $Product ($selectedChannel)"
     $bin = Join-Path $base 'bin'
     $versionDir = Join-Path $base "versions/$RuntimeName/$selectedChannel/$Version"
@@ -234,11 +289,17 @@ function Install-Selected([string]$base, [string]$selectedChannel) {
     $state = Get-InstallState $base
     $previous = if ($state) { $state.CurrentVersionDir } else { $null }
     $oldFiles = @{}
+    $newFiles = @()
     foreach ($name in @('jvav.exe','jvavpkg.exe','enevj.exe')) {
         $target = Join-Path $bin $name
-        if (Test-Path $target) { Copy-Item $target (Join-Path $versionDir "backup-$name") -Force; $oldFiles[$name] = $target }
         if ((Test-Path $target) -and (Test-FileLocked $target) -and -not $Force) {
             Write-Fail "$target is in use. Close the process or use -Force."
+        }
+        if (Test-Path $target) {
+            Copy-Item $target (Join-Path $versionDir "backup-$name") -Force
+            $oldFiles[$name] = $target
+        } else {
+            $newFiles += $target
         }
     }
     try {
@@ -251,6 +312,9 @@ function Install-Selected([string]$base, [string]$selectedChannel) {
             Write-Info "Installed $($asset.Alias) from $($asset.Asset)"
         }
     } catch {
+        foreach ($target in $newFiles) {
+            if (Test-Path $target) { Remove-Item -Force $target }
+        }
         foreach ($entry in $oldFiles.GetEnumerator()) {
             if (Test-Path (Join-Path $versionDir ("backup-" + $entry.Key))) {
                 Copy-Item -Force (Join-Path $versionDir ("backup-" + $entry.Key)) $entry.Value
@@ -258,6 +322,7 @@ function Install-Selected([string]$base, [string]$selectedChannel) {
         }
         throw
     }
+    $actualScope = if ($NoPath) { 'none' } else { Add-PathEntry $bin $PathScope }
     $newState = [ordered]@{
         Product = $Product
         Version = $Version
@@ -267,11 +332,10 @@ function Install-Selected([string]$base, [string]$selectedChannel) {
         BinDir = $bin
         CurrentVersionDir = $versionDir
         PreviousVersionDir = $previous
-        PathScope = if ($NoPath) { 'none' } else { $PathScope }
+        PathScope = $actualScope
         InstalledAt = (Get-Date).ToString('o')
     }
     Save-InstallState $base $newState
-    Add-PathEntry $bin $PathScope
     Write-Info "Install complete: $bin"
 }
 
@@ -282,13 +346,18 @@ function Invoke-SelfTest([string]$base) {
     foreach ($cmd in @(@('jvav','info'), @('jvavpkg','list'), @('enevj','--version'))) {
         try {
             & $cmd[0] @($cmd[1]) | Out-Host
-            Write-Info "OK: $($cmd[0]) $($cmd[1])"
+            if ($LASTEXITCODE -ne 0) { Write-Warn2 "Self-test exit ${LASTEXITCODE}: $($cmd[0]) $($cmd[1])" }
+            else { Write-Info "OK: $($cmd[0]) $($cmd[1])" }
         } catch { Write-Warn2 "Self-test failed: $($cmd[0]) $($cmd[1]) - $_" }
     }
 }
 
 function Copy-Examples([string]$base) {
     if ($NoSamples) { return }
+    if (-not $PSScriptRoot) {
+        Write-Warn2 'examples/ not available in irm|iex mode; skipping samples.'
+        return
+    }
     $source = Join-Path $PSScriptRoot 'examples'
     if (-not (Test-Path $source)) { Write-Warn2 'examples/ not found; skipping samples.'; return }
     try { Copy-Item -Recurse -Force $source (Join-Path $base 'examples'); Write-Info 'Examples installed.' }
@@ -305,30 +374,33 @@ function New-Shortcuts([string]$base) {
         $repl = $shell.CreateShortcut((Join-Path $dir 'JVAV REPL.lnk'))
         $repl.TargetPath = Join-Path $base 'bin\jvav.exe'
         $repl.Save()
-        $docs = $shell.CreateShortcut((Join-Path $dir 'JVAV Documentation.lnk'))
-        $docs.TargetPath = 'https://jvav-with-u.top/help.html'
-        $docs.Save()
+        $docs = Join-Path $dir 'JVAV Documentation.url'
+        [IO.File]::WriteAllText($docs, "[InternetShortcut]`r`nURL=https://jvav-with-u.top/help.html`r`n", [Text.UTF8Encoding]::new($false))
         Write-Info 'Start menu shortcuts created.'
     } catch { Write-Warn2 "Shortcut creation failed: $_" }
 }
 
 function Invoke-Rollback([string]$base) {
+    $base = Assert-SafeInstallBase $base
     $state = Get-InstallState $base
     if (-not $state -or -not $state.PreviousVersionDir -or -not (Test-Path $state.PreviousVersionDir)) {
         Write-Fail 'No previous version available for rollback.'
     }
     $bin = Join-Path $base 'bin'
-    Get-ChildItem $state.PreviousVersionDir -Filter '*.exe' | ForEach-Object {
-        Copy-Item -Force $_.FullName (Join-Path $bin $_.Name)
-    }
+    Get-ChildItem $state.PreviousVersionDir -Filter '*.exe' |
+        Where-Object { $_.Name -notlike 'backup-*' } |
+        ForEach-Object { Copy-Item -Force $_.FullName (Join-Path $bin $_.Name) }
     $state.CurrentVersionDir, $state.PreviousVersionDir = $state.PreviousVersionDir, $state.CurrentVersionDir
     Save-InstallState $base $state
     Write-Info "Rolled back to $($state.CurrentVersionDir)"
 }
 
 function Invoke-Uninstall([string]$base) {
+    $base = Assert-SafeInstallBase $base
     $state = Get-InstallState $base
-    if (-not $state) { Write-Warn2 "No install.json in $base; continuing with path cleanup." }
+    if (-not $state -and -not $Force) {
+        Write-Fail "No install.json in $base; use -Force only if you are sure this is a JVAV install."
+    }
     Write-Step "Uninstalling from $base"
     if (-not $Force) {
         $answer = Read-Host "Remove $base and PATH entries? [y/N]"
@@ -338,12 +410,17 @@ function Invoke-Uninstall([string]$base) {
     $start = [Environment]::GetFolderPath('StartMenu')
     $shortcutDir = Join-Path $start 'Programs\JVAV'
     if (Test-Path $shortcutDir) { Remove-Item -Recurse -Force $shortcutDir }
+    if ($PurgeLogs) {
+        $logDir = Join-Path $env:USERPROFILE '.enevj\logs'
+        if (Test-Path $logDir) { Remove-Item -Recurse -Force $logDir }
+    }
     if (Test-Path $base) { Remove-Item -Recurse -Force $base }
     Write-Info "Uninstalled. Logs remain at $env:USERPROFILE\.enevj\logs"
 }
 
 function Repair-Path([string]$base) {
-    Add-PathEntry (Join-Path $base 'bin') $PathScope
+    $base = Assert-SafeInstallBase $base
+    Add-PathEntry (Join-Path $base 'bin') $PathScope | Out-Null
     Write-Info 'PATH repair complete. Reopen the terminal to refresh PATH.'
 }
 
@@ -358,8 +435,9 @@ function Show-Menu {
     Write-Host '0) Exit'
 }
 
-$base = if ($InstallDir) { $InstallDir } else { Get-DefaultInstallBase }
+$base = if ($InstallDir) { Assert-SafeInstallBase $InstallDir } else { Assert-SafeInstallBase (Get-DefaultInstallBase) }
 if ($Preview) { Write-Warn2 '-Preview is not available in this release; using default channel.' }
+if ($NoPrompt) { $Default = $true }
 if ($Uninstall) { Invoke-Uninstall $base; return }
 if ($RepairPath) { Repair-Path $base; return }
 if ($Rollback) { Invoke-Rollback $base; return }
@@ -372,10 +450,16 @@ if (-not $Default) {
         '2' {
             $Channel = Read-Host "Channel [nuitka-stable/pyinstaller-legacy] (default: $Channel)"
             if (-not $Channel) { $Channel = 'nuitka-stable' }
+            while ($Channel -notin @('nuitka-stable', 'pyinstaller-legacy')) {
+                $Channel = Read-Host 'Channel must be nuitka-stable or pyinstaller-legacy'
+            }
             $custom = Read-Host "Install directory (default: $base)"
-            if ($custom) { $base = $custom }
+            if ($custom) { $base = Assert-SafeInstallBase $custom }
             $PathScope = Read-Host 'PATH scope [user/machine/none] (default: user)'
             if (-not $PathScope) { $PathScope = 'user' }
+            while ($PathScope -notin @('user', 'machine', 'none')) {
+                $PathScope = Read-Host 'PATH scope must be user, machine, or none'
+            }
             $Default = $true
         }
         '3' { Repair-Path $base; return }
