@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-JVAV 27.7 Windows installer / environment manager bootstrapper.
+JVAV 27.8 Windows installer / environment manager bootstrapper.
 .DESCRIPTION
 Supports interactive wizard, silent defaults, channel selection, PATH conflict
 detection, SHA256 verification, caching, version rollback, self-test, uninstall,
@@ -31,26 +31,26 @@ param(
     [switch]$PurgeLogs,
     [string]$LocalAssetDir = '',
     [switch]$SkipSha256Check,
-    [string]$Runtime = 'jvav27-27.7',
-    [string]$Version = '27.7'
+    [string]$Runtime = 'jvav27-27.8',
+    [string]$Version = '27.8'
 )
 
 $ErrorActionPreference = 'Stop'
-$ReleaseTag = 'v27.7'
-$BaseUrl = 'https://github.com/BR-get/jvav/releases/download/v27.7/'
+$ReleaseTag = 'v27.8'
+$BaseUrl = 'https://github.com/BR-get/jvav/releases/download/v27.8/'
 $RuntimeName = 'jvav27'
 $Product = "JVAV $Version"
 
 $Assets = @{
     'nuitka-stable' = @(
-        @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='FB7FF5BF0D01CD90291F63DEE2A3BC3D5FC9E5B628B8F947F2126380C377B1BF'; Size=7.6; Kind='runtime' },
-        @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='DD199E313E4E97878D66FBF826B49FA347ACE9CECDD2932A48B91128F0F4CCC2'; Size=6.9; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='D81AE0DF553D2C00344AB2B81F9E39BF0583C52F469E4B1355A634F1C54BA198'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='jvav.exe'; Alias='jvav.exe'; Sha256='9F4AA52FA3120CBB9527B6EF856A2493184AF2E0BBFA3BD11318C5925206A0CE'; Size=7.6; Kind='runtime' },
+        @{ Asset='jvavpkg.exe'; Alias='jvavpkg.exe'; Sha256='A2206195C03C6ADAC7FE35B51C5891B1E5F8FD2D55B27F4E9550344F9FF7BE44'; Size=6.9; Kind='package-manager' },
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='53F1F19BBE60963DB986E8D9A23A3E5A4E03857CAF4C48C9B1684E18DED074A3'; Size=4.2; Kind='environment-manager' }
     )
     'pyinstaller-legacy' = @(
-        @{ Asset='jvav-pyinstaller.exe'; Alias='jvav.exe'; Sha256='E295EABCF150184ED1F2C4008E389FA9DD65A5F86F8662E3D44236E6AB83F8DA'; Size=10.0; Kind='runtime' },
-        @{ Asset='jvavpkg-pyinstaller.exe'; Alias='jvavpkg.exe'; Sha256='FF054B2F21E278B4C75A89DE9ECEEB5D8947E8F6A4526B5FB4B4CB1D4DB5870F'; Size=9.1; Kind='package-manager' },
-        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='D81AE0DF553D2C00344AB2B81F9E39BF0583C52F469E4B1355A634F1C54BA198'; Size=4.2; Kind='environment-manager' }
+        @{ Asset='jvav-pyinstaller.exe'; Alias='jvav.exe'; Sha256='7B34628743A3975C84513DA149CE8B98B30FC3F0DB36E78206F542965E5B41F3'; Size=10.0; Kind='runtime' },
+        @{ Asset='jvavpkg-pyinstaller.exe'; Alias='jvavpkg.exe'; Sha256='26CFE5FBF317D759EE549835522F5B0A27ED118E70B535F5928F0CF20CE49612'; Size=9.1; Kind='package-manager' },
+        @{ Asset='enevj.exe'; Alias='enevj.exe'; Sha256='53F1F19BBE60963DB986E8D9A23A3E5A4E03857CAF4C48C9B1684E18DED074A3'; Size=4.2; Kind='environment-manager' }
     )
 }
 

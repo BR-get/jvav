@@ -54,7 +54,7 @@ if sys.platform == 'win32':
     if sys.stderr.encoding != 'utf-8':
         sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
-__version__ = "27.7"
+__version__ = "27.8"
 API_BASE = "https://api.github.com"
 RAW_BASE = "https://raw.githubusercontent.com"
 MANIFEST_FILE = "jvavpkg.json"
@@ -697,7 +697,7 @@ class PackageManager:
         package = {
             "name": pkg_name,
             "version": pkg_version.lstrip("v"),
-            "jvav_version": "27.7",
+            "jvav_version": "27.8",
             "main": main_file,
             "files": files,
             "build_info": {

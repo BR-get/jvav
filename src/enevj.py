@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 SCHEMA_VERSION = 1
-DEFAULT_RUNTIME = "jvav27-27.7@nuitka-stable"
+DEFAULT_RUNTIME = "jvav27-27.8@nuitka-stable"
 HOME_DIR = Path.home() / ".enevj"
 ENVS_DIR = HOME_DIR / "envs"
 RUNTIMES_DIR = HOME_DIR / "runtimes"
@@ -77,7 +77,7 @@ def runtime_dir(runtime: str) -> Path:
     if "@" not in runtime:
         raise SystemExit(f"[enevj] runtime must use runtime@channel form: {runtime}")
     name, channel = runtime.split("@", 1)
-    version = name.split("-")[-1] or "27.7"
+    version = name.split("-")[-1] or "27.8"
     return RUNTIMES_DIR / name / channel / version
 
 
@@ -346,7 +346,7 @@ Write-Host "enevj PowerShell hooks loaded."
 
 def build_parser():
     parser = argparse.ArgumentParser(prog="enevj", description="JVAV environment and runtime manager")
-    parser.add_argument("--version", action="version", version="enevj 27.7")
+    parser.add_argument("--version", action="version", version="enevj 27.8")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("create")

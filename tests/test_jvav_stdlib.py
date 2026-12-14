@@ -1,4 +1,4 @@
-"""Plain-assert tests for JVAV 27.7 official stdlib packages."""
+"""Plain-assert tests for JVAV 27.8 official stdlib packages."""
 
 import os
 import sys

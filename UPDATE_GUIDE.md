@@ -4,13 +4,13 @@
 
 <!-- release-block:latest -->
 <!-- release:start -->
-> 当前版本：JVAV 27.7 · 发布日期 2026-12-14 · 发布资产位于 GitHub Releases `v27.7`
+> 当前版本：JVAV 27.8 · 发布日期 2026-12-14 · 发布资产位于 GitHub Releases `v27.8`
 <!-- release:end -->
 <!-- release:end -->
 
 ## 1. 修改解释器代码
 
-唯一在运行的源码是 `src/jvav.py`（JVAV 27.7）。历史版本源码保存在 `legacy/interpreters` 存档分支，不参与当前构建。
+唯一在运行的源码是 `src/jvav.py`（JVAV 27.8）。历史版本源码保存在 `legacy/interpreters` 存档分支，不参与当前构建。
 
 关键代码位置：
 - 倒序内置函数表：`SafeEvaluator._install_reversed_helpers()`（新增函数在这里加）
@@ -46,9 +46,9 @@ Copy-Item dist\jvav.exe downloads\jvav.exe -Force
 
 <!-- release-block:hashes -->
 <!-- release:start -->
-- `jvav.exe` → `FB7FF5BF0D01CD90291F63DEE2A3BC3D5FC9E5B628B8F947F2126380C377B1BF`
-- `jvavpkg.exe` → `DD199E313E4E97878D66FBF826B49FA347ACE9CECDD2932A48B91128F0F4CCC2`
-- `jvav-pyinstaller.exe` → `E295EABCF150184ED1F2C4008E389FA9DD65A5F86F8662E3D44236E6AB83F8DA`
+- `jvav.exe` → `9F4AA52FA3120CBB9527B6EF856A2493184AF2E0BBFA3BD11318C5925206A0CE`
+- `jvavpkg.exe` → `A2206195C03C6ADAC7FE35B51C5891B1E5F8FD2D55B27F4E9550344F9FF7BE44`
+- `jvav-pyinstaller.exe` → `7B34628743A3975C84513DA149CE8B98B30FC3F0DB36E78206F542965E5B41F3`
 <!-- release:end -->
 
 ## 4. 发布信息来源与同步范围

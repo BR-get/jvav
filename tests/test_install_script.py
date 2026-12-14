@@ -23,8 +23,8 @@ def test_installer_parameters_and_features():
 
 def test_release_defaults_and_assets():
     data = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))
-    assert data["version"] == "27.7"
-    assert data["release_tag"] == "v27.7"
+    assert data["version"] == "27.8"
+    assert data["release_tag"] == "v27.8"
     assert data["default_channel"] == "nuitka-stable"
     artifacts = data["artifacts"]
     assert artifacts["jvav_nuitka"]["asset"] == "jvav.exe"
@@ -50,8 +50,8 @@ def test_docs_install_command():
     assert "jvav_JVAV26.exe" not in downloads
     assert "jvav_dk26.exe" in archive
     assert "jvav_JVAV26.exe" not in archive
-    assert "releases/download/v27.7/jvavpkg.exe" in downloads
-    assert "releases/download/v27.7/jvavpkg-pyinstaller.exe" in downloads
+    assert "releases/download/v27.8/jvavpkg.exe" in downloads
+    assert "releases/download/v27.8/jvavpkg-pyinstaller.exe" in downloads
     assert "releases/download/v6/jvavpkg" not in downloads
 
 

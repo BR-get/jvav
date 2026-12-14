@@ -23,7 +23,7 @@
 
 <!-- release-block:banner -->
 <!-- release:start -->
-  <div class="banner">JVAV 27.7 · Turing完备 · 160+倒序函数 · 完整递归支持 · 快速上手指南</div>
+  <div class="banner">JVAV 27.8 · Turing完备 · 160+倒序函数 · 完整递归支持 · 快速上手指南</div>
 <!-- release:end -->
 
   <nav class="breadcrumb" aria-label="面包屑">
@@ -63,7 +63,7 @@
     <section class="section cards" id="get-toolchain">
       <div class="card">
         <h3>1. 获取工具链</h3>
-        <p>前往下载页获取 <strong>JVAV 27.7</strong> 解释器与 <strong>jvavpkg</strong> 包管理器，直接运行即可体验完整的Turing完备脑波原生开发。JVAV 27提供160+倒序函数、完整递归支持、所有控制流语句。</p>
+        <p>前往下载页获取 <strong>JVAV 27.8</strong> 解释器与 <strong>jvavpkg</strong> 包管理器，直接运行即可体验完整的Turing完备脑波原生开发。JVAV 27提供160+倒序函数、完整递归支持、所有控制流语句。</p>
       </div>
       <div class="card" id="run-runtime">
         <h3>2. 准备运行时</h3>
@@ -199,7 +199,7 @@
       </div>
       <div class="card" id="control-flow">
         <h3>Turing完备 · 完整控制流</h3>
-        <p>JVAV 27.7 是完全的Turing完备语言，支持所有控制结构和高级特性：</p>
+        <p>JVAV 27.8 是完全的Turing完备语言，支持所有控制结构和高级特性：</p>
         
         <h4>条件语句</h4>
         <pre style="background:#f6f8fb;padding:12px;border-radius:10px;overflow:auto;">
@@ -365,14 +365,14 @@ tnirp("答案是：" + rts(secret))
       <div class="card" id="faq">
         <h3>常见问题 · 简明答复</h3>
         <ul style="color: var(--muted); line-height: 1.6; margin-left: 18px;">
-          <li><strong>JVAV 27.7 有什么新特性？</strong> 补全倒序关键字：<code>ni</code>(in)、<code>ton</code>(not)、<code>nruter</code>(return)，新增倒序布尔常量 <code>eurT</code>/<code>eslaF</code>。v5 起支持完整Turing完备：160+倒序函数、递归函数、完整控制流、函数和类定义、插件系统。</li>
+          <li><strong>JVAV 27.8 有什么新特性？</strong> 新增 <code>jvav --version</code> 与 <code>jvavpkg --version</code>；<code>jvavpkg info</code> 未指定版本时读取默认分支清单，匿名 API 限流下也能查看包信息；<code>enevj doctor</code> 检查运行时与环境；JVC 增加帮助、人读输出、WebUI 新建 Thread 和锚点确认。</li>
           <li><strong>这是真的吗？</strong> 是。你可以独立校验 SHA256 与源码，任何人都能复现。</li>
           <li><strong>需要联网吗？</strong> 不需要。所有工具链离线可用，配置与构建均在本地。</li>
           <li><strong>兼容旧版 DK 吗？</strong> JVAV 27 完全向下兼容 JVAV25/JVAV26 语法，并新增大量功能。</li>
           <li><strong>如何确认不是机器人输出的幻觉？</strong> 对照源码、测试与 SHA256 校验值，它们都是客观证据。</li>
 <!-- release-block:faq_hash -->
 <!-- release:start -->
-          <li><strong>SHA256校验值？</strong> <code>FB7FF5BF0D01CD90291F63DEE2A3BC3D5FC9E5B628B8F947F2126380C377B1BF</code></li>
+          <li><strong>SHA256校验值？</strong> <code>9F4AA52FA3120CBB9527B6EF856A2493184AF2E0BBFA3BD11318C5925206A0CE</code></li>
 <!-- release:end -->
         </ul>
       </div>
@@ -385,11 +385,11 @@ tnirp("答案是：" + rts(secret))
     <section class="section cards">
       <div class="card">
         <h3>Jvav 是什么？</h3>
-        <p>Jvav 是面向对象的脑电波原生编程语言，采用独特的倒序函数命名设计。JVAV 27.7 是完整的Turing完备语言，提供160+内置函数、完整控制流、递归支持。</p>
+        <p>Jvav 是面向对象的脑电波原生编程语言，采用独特的倒序函数命名设计。JVAV 27.8 是完整的Turing完备语言，提供160+内置函数、完整控制流、递归支持。</p>
         <p>从 JVAV 25 开始，Jvav 直接由运行时解释执行 <code>.jvav</code> 脚本，无需编译即可跨平台运行。JVAV 27 进一步增强，完全修复了函数作用域问题，支持所有递归算法。</p>
       </div>
       <div class="card">
-        <h3>JVAV 27.7 核心特性</h3>
+        <h3>JVAV 27.8 核心特性</h3>
         <ul style="color: var(--muted); line-height: 1.6; margin-left: 18px;">
           <li><strong>160+ 倒序函数</strong>：覆盖Python标准库全部功能</li>
           <li><strong>Turing完备</strong>：完整递归、所有控制流、函数/类定义</li>
@@ -432,7 +432,7 @@ tnirp("答案是：" + rts(secret))
         <p>推荐一键安装：<code>irm https://jvav-with-u.top/install.ps1 | iex</code>。也可下载 <code>jvav.exe</code> 直接运行。验证 SHA256：</p>
 <!-- release-block:verify_hash -->
 <!-- release:start -->
-        <code style="font-size:12px;">FB7FF5BF0D01CD90291F63DEE2A3BC3D5FC9E5B628B8F947F2126380C377B1BF</code>
+        <code style="font-size:12px;">9F4AA52FA3120CBB9527B6EF856A2493184AF2E0BBFA3BD11318C5925206A0CE</code>
 <!-- release:end -->
       </div>
     </section>

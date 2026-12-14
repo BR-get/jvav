@@ -35,7 +35,7 @@ def test_environment_lifecycle():
         assert enevj.env_path("dev").is_file()
         enevj.cmd_use(type("A", (), {"env": "dev"})())
         assert enevj.project_env_name() == "dev"
-        enevj.cmd_runtime_use(type("A", (), {"runtime": "jvav27-27.7@pyinstaller-legacy"})())
+        enevj.cmd_runtime_use(type("A", (), {"runtime": "jvav27-27.8@pyinstaller-legacy"})())
         assert enevj.read_env("dev")["runtime"].endswith("pyinstaller-legacy")
         enevj.cmd_remove(type("A", (), {"env": "dev"})())
         assert not enevj.env_path("dev").exists()
@@ -51,10 +51,10 @@ def test_runtime_registration_and_directories():
                 enevj.CACHE_DIR, enevj.LOG_DIR)
     try:
         _isolated_home(tmp)
-        runtime = "jvav27-27.7@nuitka-stable"
+        runtime = "jvav27-27.8@nuitka-stable"
         enevj.cmd_runtime_install(type("A", (), {"runtime": runtime})())
         path = enevj.runtime_dir(runtime)
-        assert path.parts[-3:] == ("jvav27-27.7", "nuitka-stable", "27.7")
+        assert path.parts[-3:] == ("jvav27-27.8", "nuitka-stable", "27.8")
         assert (path / "bin").is_dir()
         assert enevj.runtime_status(runtime) == "missing"
         (path / "bin" / "jvav.exe").write_text("stub", encoding="utf-8")
